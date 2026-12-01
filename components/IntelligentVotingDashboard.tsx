@@ -40,6 +40,29 @@ const BAR_COLORS = [
   '#F97316'  // Orange
 ];
 
+const CustomYAxisTick: React.FC<any> = ({ x, y, payload }) => {
+  const fullText = String(payload?.value || '');
+  const maxLen = 28;
+  const displayLabel = fullText.length > maxLen ? `${fullText.slice(0, maxLen - 1).trim()}…` : fullText;
+
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <title>{fullText}</title>
+      <text
+        x={-8}
+        y={0}
+        dy={4}
+        textAnchor="end"
+        fill="#334155"
+        fontSize={12}
+        fontWeight={700}
+      >
+        {displayLabel}
+      </text>
+    </g>
+  );
+};
+
 export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProps> = ({
   selections,
   mealOptions,
@@ -143,6 +166,9 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
 
   const presentCountOnDay = activeAttendanceRecord ? activeAttendanceRecord.presentMatriculas.length : 0;
 
+  // Base global de cálculo: número total de alunos cadastrados
+  const totalStudentsCount = students.length;
+
   // 1. CHART DATA: Results per Option / Candidate
   const optionResultsData = useMemo(() => {
     // Determine relevant options
@@ -160,12 +186,10 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
       counts[s.mealId] = (counts[s.mealId] || 0) + 1;
     });
 
-    const totalVotes = filteredSelections.length;
-
-    // Map each relevant option
+    // Map each relevant option (porcentagem sempre sobre o número total de alunos)
     const result = relevantOptions.map((opt, idx) => {
       const votes = counts[opt.id] || 0;
-      const pct = totalVotes > 0 ? Number(((votes / totalVotes) * 100).toFixed(1)) : 0;
+      const pct = totalStudentsCount > 0 ? Number(((votes / totalStudentsCount) * 100).toFixed(1)) : 0;
       return {
         id: opt.id,
         name: opt.name,
@@ -182,7 +206,7 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
       if (!result.some(r => r.id === mId)) {
         const found = mealOptions.find(m => m.id === mId);
         const votes = counts[mId];
-        const pct = totalVotes > 0 ? Number(((votes / totalVotes) * 100).toFixed(1)) : 0;
+        const pct = totalStudentsCount > 0 ? Number(((votes / totalStudentsCount) * 100).toFixed(1)) : 0;
         result.push({
           id: mId,
           name: found ? found.name : 'Opção Registrada',
@@ -196,12 +220,12 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
     });
 
     return result.sort((a, b) => b.votos - a.votos);
-  }, [filteredSelections, activeSession, selectedCategory, mealOptions]);
+  }, [filteredSelections, activeSession, selectedCategory, mealOptions, totalStudentsCount]);
 
   // Leading option
   const leadingOption = optionResultsData.length > 0 && optionResultsData[0].votos > 0 ? optionResultsData[0] : null;
 
-  // 2. CHART DATA: Participation by Série (Ano)
+  // 2. CHART DATA: Participation by Série (Ano) - porcentagem sobre o total de alunos
   const votesBySerieData = useMemo(() => {
     const map: Record<string, number> = { '1º Ano': 0, '2º Ano': 0, '3º Ano': 0 };
     filteredSelections.forEach(s => {
@@ -209,13 +233,12 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
       map[sala] = (map[sala] || 0) + 1;
     });
 
-    const total = filteredSelections.length || 1;
     return Object.entries(map).map(([name, value]) => ({
       name,
       value,
-      percentage: Number(((value / total) * 100).toFixed(1))
+      percentage: totalStudentsCount > 0 ? Number(((value / totalStudentsCount) * 100).toFixed(1)) : 0
     }));
-  }, [filteredSelections]);
+  }, [filteredSelections, totalStudentsCount]);
 
   // 3. CHART DATA: Participation by Turno
   const votesByTurnoData = useMemo(() => {
@@ -254,7 +277,7 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
       .sort((a, b) => a.label.localeCompare(b.label));
   }, [filteredSelections, targetDateBR]);
 
-  // 5. CHART DATA: Ranking by Turmas (Classes)
+  // 5. CHART DATA: Ranking by Turmas (Classes) - porcentagem sobre o total de alunos
   const rankingTurmasData = useMemo(() => {
     const map: Record<string, number> = {};
     filteredSelections.forEach(s => {
@@ -263,18 +286,16 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
       map[sName] = (map[sName] || 0) + 1;
     });
 
-    const total = filteredSelections.length || 1;
     return Object.entries(map)
       .map(([name, count]) => ({
         name,
         count,
-        percentual: Number(((count / total) * 100).toFixed(1))
+        percentual: totalStudentsCount > 0 ? Number(((count / totalStudentsCount) * 100).toFixed(1)) : 0
       }))
       .sort((a, b) => b.count - a.count);
-  }, [filteredSelections, students]);
+  }, [filteredSelections, students, totalStudentsCount]);
 
   // Turnout Rate calculation
-  const totalStudentsCount = students.length;
   const uniqueVoterMatriculas = useMemo(() => {
     return new Set(filteredSelections.map(s => s.matricula)).size;
   }, [filteredSelections]);
@@ -282,6 +303,13 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
   const turnoutPercentage = totalStudentsCount > 0
     ? ((uniqueVoterMatriculas / totalStudentsCount) * 100).toFixed(1)
     : '0.0';
+
+  const presencePercentageOnDay = totalStudentsCount > 0
+    ? ((presentCountOnDay / totalStudentsCount) * 100).toFixed(1)
+    : '0.0';
+
+  // Altura dinâmica do gráfico de barras horizontais para impedir sobreposição de nomes
+  const barChartHeight = Math.max(280, optionResultsData.length * 46 + 44);
 
   // Audit list of votes with search filter
   const auditList = useMemo(() => {
@@ -418,7 +446,7 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
               {leadingOption ? leadingOption.name : 'Aguardando votos'}
             </p>
             <p className="text-[11px] text-amber-300 font-mono">
-              {leadingOption ? `${leadingOption.votos} votos (${leadingOption.percentual}%)` : '-'}
+              {leadingOption ? `${leadingOption.votos} votos (${leadingOption.percentual}% de ${totalStudentsCount} alunos)` : '-'}
             </p>
           </div>
           <div>
@@ -427,7 +455,7 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
               {presentCountOnDay > 0 ? presentCountOnDay : 'N/D'}
             </p>
             <p className="text-[11px] text-sky-300">
-              {presentCountOnDay > 0 ? 'Alunos presentes na chamada' : 'Sem chamada registrada'}
+              {presentCountOnDay > 0 ? `${presencePercentageOnDay}% de ${totalStudentsCount} alunos` : 'Sem chamada registrada'}
             </p>
           </div>
         </div>
@@ -554,69 +582,85 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
       {/* Main Visualizations Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* 1. Bar Chart: Votos por Opção/Candidato */}
-        <div className="lg:col-span-2 bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
-          <div className="flex justify-between items-center">
-            <div>
+        <div className="lg:col-span-2 bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm space-y-4 min-w-0">
+          <div className="flex flex-wrap justify-between items-start sm:items-center gap-2">
+            <div className="min-w-0">
               <h3 className="text-base sm:text-lg font-black text-slate-800 flex items-center gap-2">
-                <i className="fas fa-poll text-indigo-600"></i>
-                Resultado Geral das Urnas
+                <i className="fas fa-poll text-indigo-600 shrink-0"></i>
+                <span>Resultado Geral das Urnas</span>
               </h3>
               <p className="text-xs text-slate-500">
-                Distribuição de votos computados por opção ou candidato no recorte selecionado
+                Percentuais calculados sobre o total de {totalStudentsCount} alunos cadastrados
               </p>
             </div>
-            <span className="text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full font-mono">
-              {filteredSelections.length} votos
-            </span>
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="text-xs font-bold bg-slate-100 text-slate-600 px-3 py-1 rounded-full font-mono">
+                {totalStudentsCount} alunos
+              </span>
+              <span className="text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full font-mono">
+                {filteredSelections.length} votos
+              </span>
+            </div>
           </div>
 
-          <div className="h-80 w-full pt-2">
+          <div className="w-full pt-2 overflow-x-auto">
             {optionResultsData.length > 0 ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={optionResultsData} layout="vertical" margin={{ left: 20, right: 30, top: 10, bottom: 10 }}>
-                  <CartesianGrid strokeDasharray="3 3" horizontal={false} vertical={true} stroke="#f1f5f9" />
-                  <XAxis type="number" allowDecimals={false} fontSize={11} stroke="#94a3b8" />
-                  <YAxis
-                    dataKey="name"
-                    type="category"
-                    width={130}
-                    fontSize={11}
-                    tick={{ fill: '#334155', fontWeight: 'bold' }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <Tooltip
-                    contentStyle={{ borderRadius: '14px', border: 'none', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)' }}
-                    formatter={(val: any, name: any, item: any) => [
-                      `${val} votos (${item.payload.percentual}%)`,
-                      'Votos Computados'
-                    ]}
-                  />
-                  <Bar dataKey="votos" radius={[0, 8, 8, 0]} barSize={26}>
-                    {optionResultsData.map((entry, idx) => (
-                      <Cell key={`cell-${idx}`} fill={entry.fillColor} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
+              <div className="min-w-[460px] w-full">
+                <ResponsiveContainer width="100%" height={barChartHeight}>
+                  <BarChart
+                    data={optionResultsData}
+                    layout="vertical"
+                    margin={{ left: 8, right: 24, top: 8, bottom: 8 }}
+                    barCategoryGap="24%"
+                  >
+                    <CartesianGrid strokeDasharray="3 3" horizontal={false} vertical={true} stroke="#f1f5f9" />
+                    <XAxis type="number" allowDecimals={false} fontSize={11} stroke="#94a3b8" />
+                    <YAxis
+                      dataKey="name"
+                      type="category"
+                      width={215}
+                      interval={0}
+                      tick={<CustomYAxisTick />}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip
+                      contentStyle={{ borderRadius: '14px', border: 'none', boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)' }}
+                      formatter={(val: any, _name: any, item: any) => [
+                        `${val} votos (${item.payload.percentual}% de ${totalStudentsCount} alunos)`,
+                        'Votos Computados'
+                      ]}
+                    />
+                    <Bar dataKey="votos" radius={[0, 8, 8, 0]} barSize={24}>
+                      {optionResultsData.map((entry, idx) => (
+                        <Cell key={`cell-${idx}`} fill={entry.fillColor} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
             ) : (
-              <div className="flex flex-col items-center justify-center h-full text-slate-400">
+              <div className="flex flex-col items-center justify-center h-64 text-slate-400">
                 <i className="fas fa-inbox text-4xl mb-2 text-slate-300"></i>
                 <p className="text-sm font-semibold">Nenhum voto registrado para o filtro aplicado.</p>
               </div>
             )}
           </div>
 
-          {/* Option Pills Summary */}
+          {/* Option Summary Cards */}
           {optionResultsData.length > 0 && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-100">
-              {optionResultsData.slice(0, 6).map((item, idx) => (
-                <div key={item.id} className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
-                  <div className="truncate mr-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 pt-3 border-t border-slate-100">
+              {optionResultsData.map((item) => (
+                <div
+                  key={item.id}
+                  title={item.name}
+                  className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2 min-w-0"
+                >
+                  <div className="min-w-0 flex-1">
                     <p className="text-xs font-bold text-slate-800 truncate">{item.name}</p>
-                    <p className="text-[10px] text-slate-400 font-mono">ID: {item.identificador}</p>
+                    <p className="text-[10px] text-slate-400 font-mono truncate">ID: {item.identificador}</p>
                   </div>
-                  <span className="text-xs font-black text-indigo-600 font-mono shrink-0">
+                  <span className="text-xs font-black text-indigo-600 font-mono shrink-0 whitespace-nowrap">
                     {item.votos} ({item.percentual}%)
                   </span>
                 </div>
@@ -626,14 +670,14 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
         </div>
 
         {/* 2. Pie Chart: Participação por Série (Ano) */}
-        <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm space-y-4 flex flex-col justify-between">
+        <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm space-y-4 flex flex-col justify-between min-w-0">
           <div>
             <h3 className="text-base sm:text-lg font-black text-slate-800 flex items-center gap-2">
-              <i className="fas fa-chart-pie text-emerald-600"></i>
-              Engajamento por Série
+              <i className="fas fa-chart-pie text-emerald-600 shrink-0"></i>
+              <span>Engajamento por Série</span>
             </h3>
             <p className="text-xs text-slate-500">
-              Distribuição proporcional de votos por ano escolar
+              Percentual de votos sobre o total de {totalStudentsCount} alunos
             </p>
           </div>
 
@@ -654,7 +698,12 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
                       <Cell key={entry.name} fill={SERIE_COLORS[entry.name] || '#64748B'} />
                     ))}
                   </Pie>
-                  <Tooltip formatter={(val: any) => [`${val} votos`]} />
+                  <Tooltip
+                    formatter={(val: any, _name: any, item: any) => [
+                      `${val} votos (${item.payload.percentage}% de ${totalStudentsCount} alunos)`,
+                      item.payload.name
+                    ]}
+                  />
                 </PieChart>
               </ResponsiveContainer>
             ) : (
@@ -667,10 +716,10 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
 
           <div className="grid grid-cols-3 gap-2 border-t border-slate-100 pt-4">
             {votesBySerieData.map(entry => (
-              <div key={entry.name} className="text-center p-2 rounded-xl bg-slate-50">
-                <p className="text-[11px] font-bold text-slate-500">{entry.name}</p>
-                <p className="text-sm font-black text-slate-800">{entry.percentage}%</p>
-                <span className="text-[10px] text-slate-400 font-mono">({entry.value} v)</span>
+              <div key={entry.name} className="text-center p-2 rounded-xl bg-slate-50 min-w-0">
+                <p className="text-[11px] font-bold text-slate-500 truncate">{entry.name}</p>
+                <p className="text-sm font-black text-slate-800 whitespace-nowrap">{entry.percentage}%</p>
+                <span className="text-[10px] text-slate-400 font-mono whitespace-nowrap">({entry.value} v)</span>
               </div>
             ))}
           </div>
@@ -734,14 +783,14 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
         </div>
 
         {/* 4. Ranking de Turmas */}
-        <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+        <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm space-y-4 min-w-0">
           <div>
             <h3 className="text-base sm:text-lg font-black text-slate-800 flex items-center gap-2">
-              <i className="fas fa-trophy text-amber-500"></i>
-              Ranking de Turmas
+              <i className="fas fa-trophy text-amber-500 shrink-0"></i>
+              <span>Ranking de Turmas</span>
             </h3>
             <p className="text-xs text-slate-500">
-              Turmas com maior participação percentual nas urnas
+              Participação percentual sobre o total de {totalStudentsCount} alunos
             </p>
           </div>
 
@@ -749,19 +798,21 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
             {rankingTurmasData.length > 0 ? (
               rankingTurmasData.map((item, idx) => (
                 <div key={item.name} className="space-y-1">
-                  <div className="flex justify-between text-xs font-bold text-slate-700">
-                    <span className="flex items-center gap-1.5">
-                      <span className="w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center text-[10px] text-slate-600 font-mono">
+                  <div className="flex justify-between items-center gap-2 text-xs font-bold text-slate-700">
+                    <span className="flex items-center gap-1.5 min-w-0 flex-1">
+                      <span className="w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center text-[10px] text-slate-600 font-mono shrink-0">
                         {idx + 1}
                       </span>
-                      <span>{item.name}</span>
+                      <span className="truncate" title={item.name}>{item.name}</span>
                     </span>
-                    <span className="font-mono text-indigo-600">{item.count} votos ({item.percentual}%)</span>
+                    <span className="font-mono text-indigo-600 shrink-0 whitespace-nowrap">
+                      {item.count} votos ({item.percentual}%)
+                    </span>
                   </div>
                   <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                     <div
                       className="h-full bg-gradient-to-r from-indigo-500 to-indigo-600 rounded-full transition-all duration-500"
-                      style={{ width: `${item.percentual}%` }}
+                      style={{ width: `${Math.min(100, item.percentual)}%` }}
                     ></div>
                   </div>
                 </div>

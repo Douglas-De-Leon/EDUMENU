@@ -3,7 +3,6 @@ import { Selection, MealOption, Student, VotingSession, AttendanceRecord } from 
 import { VotingManagement } from './VotingManagement';
 import { IntelligentVotingDashboard } from './IntelligentVotingDashboard';
 import { IntelligentAttendanceDashboard } from './IntelligentAttendanceDashboard';
-import { FoodNutritionDashboard } from './FoodNutritionDashboard';
 
 interface AdminDashboardProps {
   selections: Selection[];
@@ -42,12 +41,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   isSyncing = false,
   lastSync
 }) => {
-  // As 4 abas oficiais da gestão escolar:
+  // As 3 abas oficiais da gestão escolar:
   // 1. Criar Votação
   // 2. Dashboard Inteligente de Votações
   // 3. Dashboard Inteligente de Frequências
-  // 4. Dashboard de Alimentação
-  const [activeTab, setActiveTab] = useState<'criar_votacao' | 'dashboard_votacoes' | 'dashboard_frequencias' | 'dashboard_alimentacao'>('criar_votacao');
+  const [activeTab, setActiveTab] = useState<'criar_votacao' | 'dashboard_votacoes' | 'dashboard_frequencias'>('criar_votacao');
 
   const totalGlobalVotes = selections.length;
   const totalRegisteredStudents = students.length;
@@ -71,8 +69,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
         </div>
 
-        {/* 4 Abas Oficiais com Extensão Total Perfeitamente Enquadradas */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 w-full">
+        {/* 3 Abas Oficiais com Extensão Total Perfeitamente Enquadradas */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full">
           {/* Aba 1: Criar Votação */}
           <button
             type="button"
@@ -121,25 +119,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <i className="fas fa-user-check shrink-0"></i>
             <span className="truncate">Dashboard de Frequências</span>
           </button>
-
-          {/* Aba 4: Dashboard de Alimentação */}
-          <button
-            type="button"
-            onClick={() => setActiveTab('dashboard_alimentacao')}
-            className={`w-full min-w-0 flex items-center justify-center gap-2 px-3 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-              activeTab === 'dashboard_alimentacao'
-                ? 'bg-orange-600 text-white shadow-md shadow-orange-600/20 font-black ring-2 ring-orange-600/30'
-                : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200/70'
-            }`}
-          >
-            <i className="fas fa-utensils shrink-0"></i>
-            <span className="truncate">Dashboard de Alimentação</span>
-            <span className={`text-[10px] px-2 py-0.5 rounded-full font-black uppercase tracking-wider shrink-0 ${
-              activeTab === 'dashboard_alimentacao' ? 'bg-white text-orange-700' : 'bg-orange-100 text-orange-800'
-            }`}>
-              Nutrição
-            </span>
-          </button>
         </div>
       </div>
 
@@ -178,19 +157,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           attendanceRecords={attendanceRecords}
           onSaveAttendance={onSaveAttendance || (async () => {})}
           selections={selections}
-          currentSchoolId={currentSchoolId}
-        />
-      )}
-
-      {/* 4. Dashboard de Alimentação & Nutrição */}
-      {activeTab === 'dashboard_alimentacao' && (
-        <FoodNutritionDashboard
-          students={students}
-          attendanceRecords={attendanceRecords}
-          mealOptions={mealOptions}
-          votingSessions={votingSessions}
-          onAddMeal={onAddMeal}
-          onAddVotingSession={onAddVotingSession}
           currentSchoolId={currentSchoolId}
         />
       )}
