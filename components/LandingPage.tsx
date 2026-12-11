@@ -82,17 +82,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
 
   // Dados reais dos gráficos do sistema (Demonstração 1: Votações em Tempo Real)
   const votingResultsData = [
-    { name: 'Carne Vermelha', votos: 138, porc: 48, fill: '#E11D48' },
-    { name: 'Carne Branca (Frango)', votos: 86, porc: 30, fill: '#F59E0B' },
-    { name: 'Peixe Assado', votos: 42, porc: 15, fill: '#0284C7' },
-    { name: 'Fígado Acebolado', votos: 20, porc: 7, fill: '#9333EA' },
+    { name: 'Carne Vermelha', votos: 138, porc: 48, fill: '#1E293B' },
+    { name: 'Carne Branca (Frango)', votos: 86, porc: 30, fill: '#3B526B' },
+    { name: 'Peixe Assado', votos: 42, porc: 15, fill: '#64748B' },
+    { name: 'Fígado Acebolado', votos: 20, porc: 7, fill: '#94A3B8' },
   ];
 
   const votingPieData = [
-    { name: 'Carne Vermelha', value: 138, fill: '#E11D48' },
-    { name: 'Carne Branca', value: 86, fill: '#F59E0B' },
-    { name: 'Peixe', value: 42, fill: '#0284C7' },
-    { name: 'Fígado', value: 20, fill: '#9333EA' },
+    { name: 'Carne Vermelha', value: 138, fill: '#1E293B' },
+    { name: 'Carne Branca', value: 86, fill: '#3B526B' },
+    { name: 'Peixe', value: 42, fill: '#64748B' },
+    { name: 'Fígado', value: 20, fill: '#94A3B8' },
   ];
 
   // Dados reais dos gráficos do sistema (Demonstração 2: Frequência & Chamada)
@@ -152,23 +152,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
   };
 
   return (
-    <div className="w-full bg-slate-50 text-slate-900 font-sans selection:bg-indigo-100 selection:text-indigo-900">
+    <div className="w-full bg-slate-50 text-slate-900 font-sans selection:bg-slate-200 selection:text-slate-900">
       
       {/* 2. HERO SECTION DE ALTO IMPACTO */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-900 text-white pt-16 pb-24 px-4 sm:px-6 lg:px-8 xl:px-10 border-b border-indigo-900/40 w-full">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-500/20 via-transparent to-transparent pointer-events-none"></div>
-
+      <section className="relative overflow-hidden bg-slate-900 text-white pt-16 pb-24 px-4 sm:px-6 lg:px-8 xl:px-10 border-b border-slate-800 w-full">
         <div className="w-full relative z-10 max-w-7xl mx-auto space-y-12">
           
           <div className="text-center max-w-4xl mx-auto space-y-6">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-400 bg-emerald-950/80 px-4 py-1.5 rounded-full border border-emerald-800 shadow-inner">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-slate-200 bg-slate-800 px-4 py-1.5 rounded-full border border-slate-700">
+              <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
               <span>Democracia Estudantil com Gestão Nutricional Desperdício Zero (PNAE/FNDE)</span>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.12]">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.12] text-white">
               O sistema completo que conecta a{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300">
+              <span className="text-slate-300 underline decoration-slate-600 decoration-2 underline-offset-8">
                 frequência escolar
               </span>{' '}
               às urnas da merenda e à democracia da escola.
@@ -182,7 +180,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
               <button
                 type="button"
                 onClick={onEnterApp}
-                className="w-full sm:w-auto px-8 py-4 bg-emerald-500 hover:bg-emerald-400 active:scale-98 text-slate-950 font-black rounded-2xl shadow-xl shadow-emerald-500/25 transition-all text-base flex items-center justify-center gap-3 cursor-pointer"
+                className="w-full sm:w-auto px-8 py-4 bg-white hover:bg-slate-100 active:scale-98 text-slate-900 font-black rounded-2xl shadow-lg transition-all text-base flex items-center justify-center gap-3 cursor-pointer"
               >
                 <span>Acessar o EDUVOTAÇÃO Agora</span>
                 <i className="fas fa-arrow-right"></i>
@@ -190,9 +188,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
 
               <a
                 href="#demonstracao"
-                className="w-full sm:w-auto px-7 py-4 bg-white/10 hover:bg-white/15 text-white font-bold rounded-2xl border border-white/20 transition-all text-sm flex items-center justify-center gap-2"
+                className="w-full sm:w-auto px-7 py-4 bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold rounded-2xl border border-slate-700 transition-all text-sm flex items-center justify-center gap-2"
               >
-                <i className="fas fa-chart-pie text-amber-300"></i>
+                <i className="fas fa-chart-pie text-slate-300"></i>
                 <span>Ver Demonstração Interativa dos Gráficos</span>
               </a>
             </div>
@@ -200,28 +198,28 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
 
           {/* Cards Rápidos de Impacto Visual */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-6">
-            <div className="bg-slate-900/90 border border-slate-800 p-5 rounded-2xl">
-              <div className="text-2xl sm:text-3xl font-black text-emerald-400 font-mono">Zero</div>
-              <div className="text-xs text-slate-300 font-bold mt-1">Sobras Limpas Descartadas</div>
-              <div className="text-[11px] text-slate-500 mt-1">Preparo calibrado pelo quórum de presentes</div>
+            <div className="bg-slate-950/60 border border-slate-800 p-5 rounded-2xl">
+              <div className="text-2xl sm:text-3xl font-black text-white font-mono">Zero</div>
+              <div className="text-xs text-slate-200 font-bold mt-1">Sobras Limpas Descartadas</div>
+              <div className="text-[11px] text-slate-400 mt-1">Preparo calibrado pelo quórum de presentes</div>
             </div>
 
-            <div className="bg-slate-900/90 border border-slate-800 p-5 rounded-2xl">
-              <div className="text-2xl sm:text-3xl font-black text-amber-300 font-mono">100%</div>
-              <div className="text-xs text-slate-300 font-bold mt-1">Presença Exigida para Votar</div>
-              <div className="text-[11px] text-slate-500 mt-1">Quem falta na aula não agenda prato</div>
+            <div className="bg-slate-950/60 border border-slate-800 p-5 rounded-2xl">
+              <div className="text-2xl sm:text-3xl font-black text-white font-mono">100%</div>
+              <div className="text-xs text-slate-200 font-bold mt-1">Presença Exigida para Votar</div>
+              <div className="text-[11px] text-slate-400 mt-1">Quem falta na aula não agenda prato</div>
             </div>
 
-            <div className="bg-slate-900/90 border border-slate-800 p-5 rounded-2xl">
-              <div className="text-2xl sm:text-3xl font-black text-sky-400 font-mono">4 Carnes</div>
-              <div className="text-xs text-slate-300 font-bold mt-1">Cédulas Técnicas Nutricionais</div>
-              <div className="text-[11px] text-slate-500 mt-1">Vermelha, Branca, Peixe e Fígado</div>
+            <div className="bg-slate-950/60 border border-slate-800 p-5 rounded-2xl">
+              <div className="text-2xl sm:text-3xl font-black text-white font-mono">4 Carnes</div>
+              <div className="text-xs text-slate-200 font-bold mt-1">Cédulas Técnicas Nutricionais</div>
+              <div className="text-[11px] text-slate-400 mt-1">Vermelha, Branca, Peixe e Fígado</div>
             </div>
 
-            <div className="bg-slate-900/90 border border-slate-800 p-5 rounded-2xl">
-              <div className="text-2xl sm:text-3xl font-black text-purple-400 font-mono">10:00</div>
-              <div className="text-xs text-slate-300 font-bold mt-1">Trava Automática de Horário</div>
-              <div className="text-[11px] text-slate-500 mt-1">Tempo hábil para a equipe da cozinha</div>
+            <div className="bg-slate-950/60 border border-slate-800 p-5 rounded-2xl">
+              <div className="text-2xl sm:text-3xl font-black text-white font-mono">10:00</div>
+              <div className="text-xs text-slate-200 font-bold mt-1">Trava Automática de Horário</div>
+              <div className="text-[11px] text-slate-400 mt-1">Tempo hábil para a equipe da cozinha</div>
             </div>
           </div>
 
@@ -231,7 +229,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
       {/* 3. DEMONSTRAÇÃO INTERATIVA DOS GRÁFICOS E MÓDULOS DO SISTEMA */}
       <section id="demonstracao" className="py-20 px-4 sm:px-6 lg:px-8 xl:px-10 max-w-7xl mx-auto w-full scroll-mt-12">
         <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
-          <span className="text-xs font-black uppercase tracking-wider text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-200">
+          <span className="text-xs font-black uppercase tracking-wider text-slate-700 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
             Experimente em Tempo Real
           </span>
           <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
@@ -249,11 +247,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
             onClick={() => setActiveDemoTab('votacoes')}
             className={`flex-1 min-w-[190px] py-3 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
               activeDemoTab === 'votacoes'
-                ? 'bg-slate-900 text-white shadow-md font-black'
+                ? 'bg-slate-900 text-white shadow-sm font-black'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
             }`}
           >
-            <i className="fas fa-chart-pie text-indigo-400"></i>
+            <i className="fas fa-chart-pie opacity-80"></i>
             <span>1. Dashboard de Votações</span>
           </button>
 
@@ -262,11 +260,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
             onClick={() => setActiveDemoTab('frequencias')}
             className={`flex-1 min-w-[190px] py-3 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
               activeDemoTab === 'frequencias'
-                ? 'bg-slate-900 text-white shadow-md font-black'
+                ? 'bg-slate-900 text-white shadow-sm font-black'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
             }`}
           >
-            <i className="fas fa-user-check text-emerald-400"></i>
+            <i className="fas fa-user-check opacity-80"></i>
             <span>2. Dashboard de Frequências</span>
           </button>
 
@@ -275,11 +273,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
             onClick={() => setActiveDemoTab('alimentacao')}
             className={`flex-1 min-w-[190px] py-3 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
               activeDemoTab === 'alimentacao'
-                ? 'bg-slate-900 text-white shadow-md font-black'
+                ? 'bg-slate-900 text-white shadow-sm font-black'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
             }`}
           >
-            <i className="fas fa-utensils text-orange-400"></i>
+            <i className="fas fa-utensils opacity-80"></i>
             <span>3. Nutrição & Carnes</span>
           </button>
 
@@ -288,11 +286,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
             onClick={() => setActiveDemoTab('urna')}
             className={`flex-1 min-w-[190px] py-3 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
               activeDemoTab === 'urna'
-                ? 'bg-slate-900 text-white shadow-md font-black'
+                ? 'bg-slate-900 text-white shadow-sm font-black'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
             }`}
           >
-            <i className="fas fa-check-to-slot text-amber-400"></i>
+            <i className="fas fa-check-to-slot opacity-80"></i>
             <span>4. Urna do Aluno (Simular)</span>
           </button>
         </div>
@@ -304,10 +302,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
           {activeDemoTab === 'votacoes' && (
             <div className="space-y-6 p-6 sm:p-8 animate-fadeIn">
               {/* Banner Escuro com a Identidade Real do Sistema */}
-              <div className="bg-[#0F172A] rounded-2xl p-6 text-white space-y-4">
+              <div className="bg-slate-900 rounded-2xl p-6 text-white space-y-4">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                   <div>
-                    <span className="text-[10px] font-black tracking-wider uppercase text-emerald-400 bg-emerald-950/80 px-2.5 py-1 rounded-full border border-emerald-800">
+                    <span className="text-[10px] font-black tracking-wider uppercase text-slate-200 bg-slate-800 px-2.5 py-1 rounded-full border border-slate-700">
                       Apuração em Tempo Real &bull; Recharts
                     </span>
                     <h3 className="text-xl sm:text-2xl font-black text-white mt-1.5">
@@ -318,7 +316,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
                     </p>
                   </div>
                   <div className="text-right">
-                    <span className="text-xs font-mono text-emerald-400 font-bold bg-slate-800 px-3 py-1 rounded-lg border border-slate-700">
+                    <span className="text-xs font-mono text-slate-200 font-bold bg-slate-800 px-3 py-1 rounded-lg border border-slate-700">
                       Votação em Andamento &bull; Trava às 10:00
                     </span>
                   </div>
@@ -329,7 +327,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
                   <div>
                     <span className="text-[10px] text-slate-400 uppercase font-bold">Votos Apurados:</span>
                     <div className="text-2xl font-black text-white font-mono">286</div>
-                    <span className="text-[10px] text-emerald-400">100% auditados</span>
+                    <span className="text-[10px] text-slate-400">100% auditados</span>
                   </div>
                   <div>
                     <span className="text-[10px] text-slate-400 uppercase font-bold">Eleitores Ativos:</span>
@@ -338,12 +336,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
                   </div>
                   <div>
                     <span className="text-[10px] text-slate-400 uppercase font-bold">Opção em Destaque:</span>
-                    <div className="text-lg font-black text-rose-400">CARNE VERMELHA</div>
+                    <div className="text-lg font-black text-white">CARNE VERMELHA</div>
                     <span className="text-[10px] text-slate-400">138 votos (48%)</span>
                   </div>
                   <div>
                     <span className="text-[10px] text-slate-400 uppercase font-bold">Presença no Dia:</span>
-                    <div className="text-2xl font-black text-emerald-400 font-mono">320</div>
+                    <div className="text-2xl font-black text-white font-mono">320</div>
                     <span className="text-[10px] text-slate-400">Alunos presentes</span>
                   </div>
                 </div>
@@ -417,21 +415,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
           {/* DEMO 2: DASHBOARD INTELIGENTE DE FREQUÊNCIAS */}
           {activeDemoTab === 'frequencias' && (
             <div className="space-y-6 p-6 sm:p-8 animate-fadeIn">
-              <div className="bg-[#064E3B] rounded-2xl p-6 text-white space-y-4">
+              <div className="bg-slate-900 rounded-2xl p-6 text-white space-y-4">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                   <div>
-                    <span className="text-[10px] font-black tracking-wider uppercase text-emerald-200 bg-emerald-900 px-2.5 py-1 rounded-full border border-emerald-700">
+                    <span className="text-[10px] font-black tracking-wider uppercase text-slate-200 bg-slate-800 px-2.5 py-1 rounded-full border border-slate-700">
                       Frequência & Presença Escolar em Tempo Real
                     </span>
                     <h3 className="text-xl sm:text-2xl font-black text-white mt-1.5">
                       Dashboard Inteligente de Frequências
                     </h3>
-                    <p className="text-xs text-emerald-100">
+                    <p className="text-xs text-slate-300">
                       A regra de ouro: apenas alunos com presença confirmada em sala podem votar na merenda.
                     </p>
                   </div>
-                  <div className="bg-emerald-900/80 px-4 py-2 rounded-xl border border-emerald-700 text-right">
-                    <span className="text-[10px] uppercase font-bold text-emerald-300 block">Presença Média Geral</span>
+                  <div className="bg-slate-800 px-4 py-2 rounded-xl border border-slate-700 text-right">
+                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Presença Média Geral</span>
                     <span className="text-xl font-black text-white font-mono">88.5% de Assiduidade</span>
                   </div>
                 </div>
@@ -443,7 +441,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
                   <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider">
                     Assiduidade por Turma & Matrículas Confirmadas
                   </h4>
-                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+                  <span className="text-xs font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200">
                     Chamada Diária Oficial
                   </span>
                 </div>
@@ -454,11 +452,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
                       <XAxis dataKey="serie" tick={{ fontSize: 11, fill: '#475569' }} />
                       <YAxis tick={{ fontSize: 11, fill: '#475569' }} />
-                      <Tooltip contentStyle={{ backgroundColor: '#064E3B', color: '#fff', borderRadius: '12px', border: 'none' }} />
+                      <Tooltip contentStyle={{ backgroundColor: '#0F172A', color: '#fff', borderRadius: '12px', border: 'none' }} />
                       <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-                      <Bar dataKey="matriculados" name="Matriculados" fill="#94A3B8" radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="presentes" name="Presentes em Sala" fill="#10B981" radius={[4, 4, 0, 0]} />
-                      <Line type="monotone" dataKey="taxa" name="% Assiduidade" stroke="#F59E0B" strokeWidth={3} />
+                      <Bar dataKey="matriculados" name="Matriculados" fill="#CBD5E1" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="presentes" name="Presentes em Sala" fill="#334155" radius={[4, 4, 0, 0]} />
+                      <Line type="monotone" dataKey="taxa" name="% Assiduidade" stroke="#475569" strokeWidth={2.5} />
                     </ComposedChart>
                   </ResponsiveContainer>
                 </div>
@@ -469,14 +467,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
           {/* DEMO 3: DASHBOARD DE ALIMENTAÇÃO & NUTRIÇÃO */}
           {activeDemoTab === 'alimentacao' && (
             <div className="space-y-6 p-6 sm:p-8 animate-fadeIn">
-              <div className="bg-gradient-to-r from-orange-600 to-amber-600 rounded-2xl p-6 text-white space-y-2">
-                <span className="text-[10px] font-black uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">
+              <div className="bg-slate-900 rounded-2xl p-6 text-white space-y-2">
+                <span className="text-[10px] font-black uppercase tracking-wider bg-slate-800 text-slate-200 px-2.5 py-1 rounded-full border border-slate-700">
                   Categoria Oficial: Alimentação
                 </span>
                 <h3 className="text-xl sm:text-2xl font-black text-white">
                   Dashboard de Alimentação & Cardápio Nutricional
                 </h3>
-                <p className="text-xs text-orange-100 max-w-2xl">
+                <p className="text-xs text-slate-300 max-w-2xl">
                   Selecione uma das 4 carnes para calcular instantaneamente o impacto nutricional e o dimensionamento para a cozinha.
                 </p>
               </div>
@@ -484,10 +482,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
               {/* Seletor das 4 Carnes */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
-                  { id: 'vermelha', name: 'Carne Vermelha', icone: 'fa-drumstick-bite', cor: 'text-rose-600 border-rose-300' },
-                  { id: 'branca', name: 'Carne Branca', icone: 'fa-feather-pointed', cor: 'text-amber-600 border-amber-300' },
-                  { id: 'peixe', name: 'Peixe Fresco', icone: 'fa-fish', cor: 'text-sky-600 border-sky-300' },
-                  { id: 'figado', name: 'Fígado Bovino', icone: 'fa-shield-halved', cor: 'text-purple-600 border-purple-300' },
+                  { id: 'vermelha', name: 'Carne Vermelha', icone: 'fa-drumstick-bite' },
+                  { id: 'branca', name: 'Carne Branca', icone: 'fa-feather-pointed' },
+                  { id: 'peixe', name: 'Peixe Fresco', icone: 'fa-fish' },
+                  { id: 'figado', name: 'Fígado Bovino', icone: 'fa-shield-halved' },
                 ].map(item => (
                   <button
                     key={item.id}
@@ -495,14 +493,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
                     onClick={() => setSelectedDemoMeat(item.id as any)}
                     className={`p-4 rounded-2xl border-2 text-left transition-all cursor-pointer ${
                       selectedDemoMeat === item.id
-                        ? 'border-orange-500 bg-orange-50/70 shadow-sm ring-2 ring-orange-200'
+                        ? 'border-slate-900 bg-slate-100 shadow-xs'
                         : 'border-slate-200 bg-white hover:bg-slate-50'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-2">
-                      <i className={`fas ${item.icone} text-lg ${item.cor.split(' ')[0]}`}></i>
+                      <i className={`fas ${item.icone} text-lg text-slate-700`}></i>
                       {selectedDemoMeat === item.id && (
-                        <span className="text-[10px] font-black text-orange-700 bg-orange-100 px-1.5 py-0.5 rounded">Ativo</span>
+                        <span className="text-[10px] font-black text-white bg-slate-900 px-1.5 py-0.5 rounded">Ativo</span>
                       )}
                     </div>
                     <div className="font-bold text-xs sm:text-sm text-slate-800">{item.name}</div>
@@ -513,22 +511,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
               {/* Ficha Técnica Dinâmica do Prato Selecionado */}
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6 bg-slate-50 p-6 rounded-2xl border border-slate-200 items-center">
                 <div className="md:col-span-7 space-y-3">
-                  <span className="text-xs font-bold text-orange-700 uppercase tracking-wide">Ficha Técnica do Prato:</span>
+                  <span className="text-xs font-bold text-slate-600 uppercase tracking-wide">Ficha Técnica do Prato:</span>
                   <h4 className="text-lg font-black text-slate-900">{currentDemoMeatObj.name}</h4>
                   <p className="text-xs text-slate-600 leading-relaxed">{currentDemoMeatObj.destaque}</p>
 
                   <div className="grid grid-cols-3 gap-2 pt-2">
                     <div className="bg-white p-3 rounded-xl border border-slate-200 text-center">
                       <span className="text-[10px] text-slate-400 font-bold block">Calorias / Prato</span>
-                      <span className="font-mono font-black text-orange-600 text-base">{currentDemoMeatObj.calorias} kcal</span>
+                      <span className="font-mono font-black text-slate-900 text-base">{currentDemoMeatObj.calorias} kcal</span>
                     </div>
                     <div className="bg-white p-3 rounded-xl border border-slate-200 text-center">
                       <span className="text-[10px] text-slate-400 font-bold block">Proteína Líquida</span>
-                      <span className="font-mono font-black text-rose-600 text-base">{currentDemoMeatObj.proteina}g</span>
+                      <span className="font-mono font-black text-slate-900 text-base">{currentDemoMeatObj.proteina}g</span>
                     </div>
                     <div className="bg-white p-3 rounded-xl border border-slate-200 text-center">
                       <span className="text-[10px] text-slate-400 font-bold block">Ferro Heme</span>
-                      <span className="font-mono font-black text-slate-800 text-base">{currentDemoMeatObj.ferro}</span>
+                      <span className="font-mono font-black text-slate-900 text-base">{currentDemoMeatObj.ferro}</span>
                     </div>
                   </div>
                 </div>
@@ -536,7 +534,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
                 <div className="md:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
                   <div className="flex justify-between items-center text-xs">
                     <span className="font-bold text-slate-700">Simulação de Cozinha:</span>
-                    <span className="font-mono font-black text-orange-600">{demoPortionsCount} alunos</span>
+                    <span className="font-mono font-black text-slate-900">{demoPortionsCount} alunos</span>
                   </div>
 
                   <input
@@ -546,7 +544,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
                     step="20"
                     value={demoPortionsCount}
                     onChange={e => setDemoPortionsCount(Number(e.target.value))}
-                    className="w-full accent-orange-600 cursor-pointer"
+                    className="w-full accent-slate-800 cursor-pointer"
                   />
 
                   <div className="space-y-1.5 text-xs pt-1 border-t border-slate-100">
@@ -575,14 +573,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
           {/* DEMO 4: URNA ELEITORAL DO ALUNO (SIMULADOR INTERATIVO) */}
           {activeDemoTab === 'urna' && (
             <div className="space-y-6 p-6 sm:p-8 animate-fadeIn">
-              <div className="bg-indigo-900 rounded-2xl p-6 text-white space-y-2">
-                <span className="text-[10px] font-black uppercase tracking-wider bg-indigo-800 text-indigo-200 px-2.5 py-1 rounded-full">
+              <div className="bg-slate-900 rounded-2xl p-6 text-white space-y-2">
+                <span className="text-[10px] font-black uppercase tracking-wider bg-slate-800 text-slate-200 px-2.5 py-1 rounded-full border border-slate-700">
                   Simulador da Urna Digital
                 </span>
                 <h3 className="text-xl sm:text-2xl font-black text-white">
                   Como o Estudante Vota na Escola
                 </h3>
-                <p className="text-xs text-indigo-200 max-w-2xl">
+                <p className="text-xs text-slate-300 max-w-2xl">
                   O aluno presente acessa a urna com matrícula e senha individual, escolhe seu prato ou candidato e recebe na hora o comprovante criptografado.
                 </p>
               </div>
@@ -591,10 +589,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
               <div className="max-w-xl mx-auto bg-slate-50 p-6 rounded-3xl border border-slate-200 space-y-4">
                 <div className="flex justify-between items-center text-xs pb-3 border-b border-slate-200">
                   <div className="font-bold text-slate-800 flex items-center gap-1.5">
-                    <i className="fas fa-vote-yea text-indigo-600"></i>
+                    <i className="fas fa-vote-yea text-slate-700"></i>
                     <span>Cédula: Cardápio do Almoço de Hoje</span>
                   </div>
-                  <span className="text-rose-600 font-bold bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
+                  <span className="text-slate-700 font-bold bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
                     Trava às 10:00
                   </span>
                 </div>
@@ -611,7 +609,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
                         key={opt.id}
                         className={`flex items-center justify-between p-3.5 rounded-2xl border-2 cursor-pointer transition-all ${
                           selectedUrnaMeal === opt.title
-                            ? 'border-indigo-600 bg-indigo-50/70 shadow-sm'
+                            ? 'border-slate-900 bg-slate-100/80 shadow-xs'
                             : 'border-slate-200 bg-white hover:bg-slate-50'
                         }`}
                       >
@@ -621,7 +619,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
                             name="demo_urna_option"
                             checked={selectedUrnaMeal === opt.title}
                             onChange={() => setSelectedUrnaMeal(opt.title)}
-                            className="text-indigo-600 focus:ring-indigo-500 w-4 h-4"
+                            className="accent-slate-900 w-4 h-4"
                           />
                           <div>
                             <span className="text-xs font-bold text-slate-900 block">{opt.title}</span>
@@ -635,26 +633,26 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
                       type="button"
                       disabled={!selectedUrnaMeal}
                       onClick={() => selectedUrnaMeal && handleVoteInDemoUrna(selectedUrnaMeal)}
-                      className="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-black rounded-xl text-xs sm:text-sm transition-all shadow-md mt-2 flex items-center justify-center gap-2 cursor-pointer"
+                      className="w-full py-3.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-black rounded-xl text-xs sm:text-sm transition-all shadow-sm mt-2 flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <i className="fas fa-check"></i>
                       <span>Confirmar Voto na Urna</span>
                     </button>
                   </div>
                 ) : (
-                  <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 text-center space-y-3 animate-scaleIn">
-                    <div className="w-12 h-12 bg-emerald-500 text-white rounded-full flex items-center justify-center mx-auto text-xl shadow-lg shadow-emerald-500/20">
+                  <div className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-5 text-center space-y-3 animate-scaleIn">
+                    <div className="w-12 h-12 bg-slate-900 text-white rounded-full flex items-center justify-center mx-auto text-xl shadow-sm">
                       <i className="fas fa-check"></i>
                     </div>
-                    <h4 className="text-base font-black text-emerald-950">Voto Confirmado com Sucesso!</h4>
-                    <p className="text-xs text-emerald-800">
+                    <h4 className="text-base font-black text-slate-900">Voto Confirmado com Sucesso!</h4>
+                    <p className="text-xs text-slate-700">
                       Você escolheu: <strong>{selectedUrnaMeal}</strong>. Sua refeição está reservada para o almoço de hoje.
                     </p>
 
-                    <div className="bg-white p-3 rounded-xl border border-emerald-200 text-xs font-mono text-slate-600 text-left space-y-1">
+                    <div className="bg-white p-3 rounded-xl border border-slate-200 text-xs font-mono text-slate-600 text-left space-y-1">
                       <div className="flex justify-between">
                         <span>Código do Comprovante:</span>
-                        <strong className="text-emerald-700">{urnaHash}</strong>
+                        <strong className="text-slate-900">{urnaHash}</strong>
                       </div>
                       <div className="flex justify-between">
                         <span>Autenticação:</span>
@@ -662,7 +660,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
                       </div>
                       <div className="flex justify-between">
                         <span>Status:</span>
-                        <span className="text-emerald-600 font-bold">100% Auditado</span>
+                        <span className="text-emerald-700 font-bold">100% Auditado</span>
                       </div>
                     </div>
 
@@ -672,7 +670,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
                         setUrnaVoted(false);
                         setSelectedUrnaMeal(null);
                       }}
-                      className="text-xs font-bold text-indigo-700 hover:text-indigo-900 underline pt-1 cursor-pointer"
+                      className="text-xs font-bold text-slate-700 hover:text-slate-900 underline pt-1 cursor-pointer"
                     >
                       Simular Outro Voto
                     </button>
@@ -690,7 +688,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
         <div className="max-w-7xl mx-auto space-y-12">
           
           <div className="text-center max-w-3xl mx-auto space-y-3">
-            <span className="text-xs font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+            <span className="text-xs font-black uppercase tracking-wider text-slate-700 bg-white px-3 py-1 rounded-full border border-slate-200">
               Impacto & Eficiência Pública
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
@@ -705,14 +703,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
             
             {/* Benefício 1 */}
             <div className="bg-white p-7 rounded-3xl border border-slate-200 shadow-xs hover:shadow-md transition-all space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl">
+              <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center text-2xl">
                 <i className="fas fa-recycle"></i>
               </div>
               <h3 className="text-lg font-black text-slate-900">Desperdício Zero de Alimentos</h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 Elimina o descarte diário de sobras limpas. A cozinha só descongelará e cozinhará para a quantidade exata de alunos presentes na chamada da manhã.
               </p>
-              <div className="pt-2 text-xs font-semibold text-emerald-700 flex items-center gap-1.5">
+              <div className="pt-2 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
                 <i className="fas fa-arrow-trend-down"></i>
                 <span>Economia de até 38% no volume de compras</span>
               </div>
@@ -720,14 +718,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
 
             {/* Benefício 2 */}
             <div className="bg-white p-7 rounded-3xl border border-slate-200 shadow-xs hover:shadow-md transition-all space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl">
+              <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center text-2xl">
                 <i className="fas fa-lock"></i>
               </div>
               <h3 className="text-lg font-black text-slate-900">Trava & Bloqueio por Horário</h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 O gestor agenda o encerramento automático da urna (ex: 10:00). Ao atingir o horário, o sistema bloqueia novos votos e entrega a ordem pronta para as merendeiras.
               </p>
-              <div className="pt-2 text-xs font-semibold text-indigo-700 flex items-center gap-1.5">
+              <div className="pt-2 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
                 <i className="fas fa-clock"></i>
                 <span>Previsibilidade total para o pré-preparo</span>
               </div>
@@ -735,14 +733,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
 
             {/* Benefício 3 */}
             <div className="bg-white p-7 rounded-3xl border border-slate-200 shadow-xs hover:shadow-md transition-all space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl">
+              <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center text-2xl">
                 <i className="fas fa-scale-balanced"></i>
               </div>
               <h3 className="text-lg font-black text-slate-900">Conformidade Total com o PNAE</h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 Auxilia no cumprimento de 30% da verba com a Agricultura Familiar, atende a Lei 11.947/2009 e gera relatórios auditáveis para o CAE e FNDE.
               </p>
-              <div className="pt-2 text-xs font-semibold text-amber-700 flex items-center gap-1.5">
+              <div className="pt-2 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
                 <i className="fas fa-file-shield"></i>
                 <span>Prestação de contas 100% digital</span>
               </div>
@@ -750,14 +748,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
 
             {/* Benefício 4 */}
             <div className="bg-white p-7 rounded-3xl border border-slate-200 shadow-xs hover:shadow-md transition-all space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl">
+              <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center text-2xl">
                 <i className="fas fa-apple-whole"></i>
               </div>
               <h3 className="text-lg font-black text-slate-900">Nutrição Balanceada com 4 Carnes</h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 Fichas técnicas para Carne Vermelha, Branca, Peixe e Fígado associadas a legumes no vapor e frutas de sobremesa para absorção máxima de ferro.
               </p>
-              <div className="pt-2 text-xs font-semibold text-rose-700 flex items-center gap-1.5">
+              <div className="pt-2 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
                 <i className="fas fa-heart-pulse"></i>
                 <span>Combate eficaz à anemia e fadiga escolar</span>
               </div>
@@ -765,14 +763,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
 
             {/* Benefício 5 */}
             <div className="bg-white p-7 rounded-3xl border border-slate-200 shadow-xs hover:shadow-md transition-all space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-2xl">
+              <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center text-2xl">
                 <i className="fas fa-shield-halved"></i>
               </div>
               <h3 className="text-lg font-black text-slate-900">Segurança de Dados & LGPD</h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 Voto secreto com emissão de hash comprovatório, senhas protegidas e nenhuma exposição de CPFs ou dados pessoais sensíveis de estudantes e responsáveis.
               </p>
-              <div className="pt-2 text-xs font-semibold text-purple-700 flex items-center gap-1.5">
+              <div className="pt-2 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
                 <i className="fas fa-check-double"></i>
                 <span>Auditoria e proteção jurídica total</span>
               </div>
@@ -780,14 +778,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
 
             {/* Benefício 6 */}
             <div className="bg-white p-7 rounded-3xl border border-slate-200 shadow-xs hover:shadow-md transition-all space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-2xl">
+              <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center text-2xl">
                 <i className="fas fa-users-viewfinder"></i>
               </div>
               <h3 className="text-lg font-black text-slate-900">Democracia Ativa & Engajamento</h3>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 O estudante desenvolve consciência cívica participando das votações do cardápio, grêmio escolar, representantes de turma e projetos extracurriculares.
               </p>
-              <div className="pt-2 text-xs font-semibold text-sky-700 flex items-center gap-1.5">
+              <div className="pt-2 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
                 <i className="fas fa-graduation-cap"></i>
                 <span>Cultura democrática desde o ensino básico</span>
               </div>
@@ -800,7 +798,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
       {/* 5. GUIA DAS PRINCIPAIS FUNCIONALIDADES */}
       <section id="funcionalidades" className="py-20 px-4 sm:px-6 lg:px-8 xl:px-10 max-w-7xl mx-auto w-full scroll-mt-12">
         <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
-          <span className="text-xs font-black uppercase tracking-wider text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-200">
+          <span className="text-xs font-black uppercase tracking-wider text-slate-700 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
             Recursos da Plataforma
           </span>
           <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
@@ -814,7 +812,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           
           <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm flex items-start gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl shrink-0 mt-1">
+            <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center text-xl shrink-0 mt-1">
               <i className="fas fa-calendar-plus"></i>
             </div>
             <div className="space-y-2">
@@ -826,7 +824,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
           </div>
 
           <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm flex items-start gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shrink-0 mt-1">
+            <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center text-xl shrink-0 mt-1">
               <i className="fas fa-user-check"></i>
             </div>
             <div className="space-y-2">
@@ -838,7 +836,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
           </div>
 
           <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm flex items-start gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-orange-100 text-orange-700 flex items-center justify-center text-xl shrink-0 mt-1">
+            <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center text-xl shrink-0 mt-1">
               <i className="fas fa-drumstick-bite"></i>
             </div>
             <div className="space-y-2">
@@ -850,7 +848,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
           </div>
 
           <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm flex items-start gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shrink-0 mt-1">
+            <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center text-xl shrink-0 mt-1">
               <i className="fas fa-redo-alt"></i>
             </div>
             <div className="space-y-2">
@@ -862,7 +860,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
           </div>
 
           <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm flex items-start gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center text-xl shrink-0 mt-1">
+            <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center text-xl shrink-0 mt-1">
               <i className="fas fa-folder-closed"></i>
             </div>
             <div className="space-y-2">
@@ -874,7 +872,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
           </div>
 
           <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm flex items-start gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl shrink-0 mt-1">
+            <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center text-xl shrink-0 mt-1">
               <i className="fas fa-key"></i>
             </div>
             <div className="space-y-2">
@@ -890,10 +888,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
 
       {/* 6. CALCULADORA INTERATIVA DE ROI E ECONOMIA DA ESCOLA */}
       <section id="calculadora" className="py-24 px-4 sm:px-6 lg:px-8 xl:px-10 max-w-7xl mx-auto w-full scroll-mt-12">
-        <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-8 sm:p-12 border border-indigo-500/30 shadow-2xl space-y-10">
+        <div className="bg-slate-900 text-white rounded-3xl p-8 sm:p-12 border border-slate-800 shadow-2xl space-y-10">
           
           <div className="max-w-3xl space-y-3">
-            <span className="text-xs font-black uppercase tracking-wider text-emerald-400 bg-emerald-950 px-3 py-1 rounded-full border border-emerald-800">
+            <span className="text-xs font-black uppercase tracking-wider text-slate-200 bg-slate-800 px-3 py-1 rounded-full border border-slate-700">
               Calculadora Dinâmica do Sistema
             </span>
             <h2 className="text-3xl sm:text-4xl font-black tracking-tight">
@@ -913,7 +911,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
               <div className="space-y-2">
                 <div className="flex justify-between text-xs font-bold">
                   <span className="text-slate-300">Total de Alunos Matriculados:</span>
-                  <span className="font-mono text-emerald-400 text-sm font-black">{calcStudents} alunos</span>
+                  <span className="font-mono text-white text-sm font-black">{calcStudents} alunos</span>
                 </div>
                 <input
                   type="range"
@@ -922,7 +920,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
                   step="50"
                   value={calcStudents}
                   onChange={e => setCalcStudents(Number(e.target.value))}
-                  className="w-full accent-emerald-500 cursor-pointer"
+                  className="w-full accent-white cursor-pointer"
                 />
                 <div className="flex justify-between text-[10px] text-slate-500">
                   <span>100 alunos</span>
@@ -935,7 +933,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
               <div className="space-y-2">
                 <div className="flex justify-between text-xs font-bold">
                   <span className="text-slate-300">Taxa Média de Ausência Escolar (Faltas):</span>
-                  <span className="font-mono text-amber-300 text-sm font-black">{calcAbsenceRate}% ({calcMetrics.absentStudents} ausências/dia)</span>
+                  <span className="font-mono text-white text-sm font-black">{calcAbsenceRate}% ({calcMetrics.absentStudents} ausências/dia)</span>
                 </div>
                 <input
                   type="range"
@@ -944,7 +942,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
                   step="1"
                   value={calcAbsenceRate}
                   onChange={e => setCalcAbsenceRate(Number(e.target.value))}
-                  className="w-full accent-amber-400 cursor-pointer"
+                  className="w-full accent-white cursor-pointer"
                 />
                 <div className="flex justify-between text-[10px] text-slate-500">
                   <span>5% (Mínima)</span>
@@ -964,7 +962,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
                     max="15"
                     value={calcMealCost}
                     onChange={e => setCalcMealCost(Number(e.target.value))}
-                    className="w-full px-3.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs font-mono font-bold text-white outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full px-3.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs font-mono font-bold text-white outline-none focus:ring-2 focus:ring-slate-500"
                   />
                 </div>
 
@@ -976,7 +974,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
                     max="40"
                     value={calcVegShare}
                     onChange={e => setCalcVegShare(Number(e.target.value))}
-                    className="w-full px-3.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs font-mono font-bold text-white outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full px-3.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs font-mono font-bold text-white outline-none focus:ring-2 focus:ring-slate-500"
                   />
                 </div>
               </div>
@@ -986,10 +984,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
             <div className="lg:col-span-6 space-y-6">
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-5 rounded-2xl bg-white/10 border border-white/10 space-y-1">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300 block">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300 block">
                     Comida Poupada / Mês
                   </span>
-                  <span className="text-3xl sm:text-4xl font-black font-mono text-emerald-400 block">
+                  <span className="text-3xl sm:text-4xl font-black font-mono text-white block">
                     {calcMetrics.monthlyKgSaved.toLocaleString('pt-BR')} kg
                   </span>
                   <span className="text-[11px] text-slate-400 block">
@@ -998,10 +996,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
                 </div>
 
                 <div className="p-5 rounded-2xl bg-white/10 border border-white/10 space-y-1">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300 block">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300 block">
                     Economia Anual Projetada
                   </span>
-                  <span className="text-3xl sm:text-4xl font-black font-mono text-amber-300 block">
+                  <span className="text-3xl sm:text-4xl font-black font-mono text-white block">
                     R$ {calcMetrics.annualBrlSaved.toLocaleString('pt-BR')}
                   </span>
                   <span className="text-[11px] text-slate-400 block">
@@ -1010,28 +1008,28 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
                 </div>
               </div>
 
-              <div className="p-6 rounded-2xl bg-emerald-950/60 border border-emerald-500/30 space-y-3">
-                <div className="flex items-center gap-2 text-xs font-bold text-emerald-300">
-                  <i className="fas fa-check-circle"></i>
+              <div className="p-6 rounded-2xl bg-slate-950/60 border border-slate-800 space-y-3">
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-200">
+                  <i className="fas fa-check-circle text-emerald-400"></i>
                   <span>Ordem de Preparo Recomendada para Hoje ({calcMetrics.presentStudents} presentes):</span>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                  <div className="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800 text-center">
+                  <div className="bg-slate-900 p-2.5 rounded-xl border border-slate-800 text-center">
                     <span className="text-[10px] text-slate-400 block">Almoço</span>
                     <span className="font-mono font-bold text-white text-sm">{calcMetrics.regularLunchPortions}</span>
                   </div>
-                  <div className="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800 text-center">
+                  <div className="bg-slate-900 p-2.5 rounded-xl border border-slate-800 text-center">
                     <span className="text-[10px] text-slate-400 block">Vegetariano</span>
-                    <span className="font-mono font-bold text-cyan-300 text-sm">{calcMetrics.vegPortions}</span>
+                    <span className="font-mono font-bold text-white text-sm">{calcMetrics.vegPortions}</span>
                   </div>
-                  <div className="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800 text-center">
+                  <div className="bg-slate-900 p-2.5 rounded-xl border border-slate-800 text-center">
                     <span className="text-[10px] text-slate-400 block">Lanches</span>
-                    <span className="font-mono font-bold text-amber-300 text-sm">{calcMetrics.snackPortions}</span>
+                    <span className="font-mono font-bold text-white text-sm">{calcMetrics.snackPortions}</span>
                   </div>
-                  <div className="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800 text-center">
+                  <div className="bg-slate-900 p-2.5 rounded-xl border border-slate-800 text-center">
                     <span className="text-[10px] text-slate-400 block">Sobremesas</span>
-                    <span className="font-mono font-bold text-pink-300 text-sm">{calcMetrics.dessertPortions}</span>
+                    <span className="font-mono font-bold text-white text-sm">{calcMetrics.dessertPortions}</span>
                   </div>
                 </div>
               </div>
@@ -1039,7 +1037,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
               <button
                 type="button"
                 onClick={onEnterApp}
-                className="w-full py-4 px-6 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black rounded-2xl shadow-xl transition-all text-base flex items-center justify-center gap-3 cursor-pointer"
+                className="w-full py-4 px-6 bg-white hover:bg-slate-100 text-slate-900 font-black rounded-2xl shadow-lg transition-all text-base flex items-center justify-center gap-3 cursor-pointer"
               >
                 <span>Aplicar Esse Dimensionamento na Minha Escola</span>
                 <i className="fas fa-arrow-right"></i>
@@ -1105,9 +1103,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
       </section>
 
       {/* 8. CTA FINAL DE ALTA CONVERSÃO */}
-      <section className="bg-gradient-to-r from-indigo-950 via-slate-900 to-indigo-950 text-white py-20 px-4 sm:px-6 lg:px-8 xl:px-10 border-t border-indigo-900/60 w-full">
+      <section className="bg-slate-900 text-white py-20 px-4 sm:px-6 lg:px-8 xl:px-10 border-t border-slate-800 w-full">
         <div className="max-w-4xl mx-auto text-center space-y-6">
-          <div className="w-16 h-16 rounded-3xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-3xl mx-auto shadow-inner border border-emerald-500/30">
+          <div className="w-16 h-16 rounded-3xl bg-slate-800 text-white flex items-center justify-center text-3xl mx-auto border border-slate-700">
             <i className="fas fa-check-to-slot"></i>
           </div>
           <h2 className="text-3xl sm:text-4xl font-black tracking-tight">
@@ -1121,7 +1119,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
             <button
               type="button"
               onClick={onEnterApp}
-              className="px-10 py-4 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black rounded-2xl shadow-xl shadow-emerald-500/25 transition-all text-base flex items-center gap-3 cursor-pointer"
+              className="px-10 py-4 bg-white hover:bg-slate-100 active:scale-95 text-slate-900 font-black rounded-2xl shadow-lg transition-all text-base flex items-center gap-3 cursor-pointer"
             >
               <span>Acessar a Plataforma EDUVOTAÇÃO</span>
               <i className="fas fa-arrow-right"></i>
@@ -1133,7 +1131,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
       {/* 9. FOOTER INSTITUCIONAL */}
       <footer className="bg-slate-950 text-slate-500 py-10 px-4 sm:px-6 lg:px-8 text-center text-xs border-t border-slate-900 space-y-3 w-full">
         <div className="flex items-center justify-center space-x-2 text-white">
-          <i className="fas fa-ticket-alt text-amber-300"></i>
+          <i className="fas fa-ticket-alt text-slate-300"></i>
           <span className="font-black text-sm tracking-tight">EDUVOTAÇÃO</span>
         </div>
         <p className="font-semibold text-slate-400">

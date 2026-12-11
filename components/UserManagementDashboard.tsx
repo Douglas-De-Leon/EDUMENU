@@ -189,25 +189,25 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
   return (
     <div className="space-y-10 animate-fadeIn">
       {/* Header Overview Card */}
-      <div className="bg-gradient-to-r from-indigo-900 via-slate-900 to-indigo-950 p-6 sm:p-8 rounded-3xl text-white shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+      <div className="bg-slate-900 p-6 sm:p-8 rounded-3xl text-white shadow-sm border border-slate-800 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
-          <div className="inline-flex items-center gap-2 bg-indigo-500/20 text-indigo-300 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider border border-indigo-400/30 mb-2">
+          <div className="inline-flex items-center gap-2 bg-slate-800 text-slate-200 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider border border-slate-700 mb-2">
             <i className="fas fa-user-graduate"></i>
             Cadastro & Gestão Discente
           </div>
           <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
             Gestão de Alunos e Responsáveis
           </h2>
-          <p className="text-xs sm:text-sm text-indigo-200/90 font-medium max-w-2xl mt-1">
+          <p className="text-xs sm:text-sm text-slate-300 font-medium max-w-2xl mt-1">
             Cadastre novos alunos com turmas flexíveis (até 10 caracteres), séries e turnos personalizáveis, e gerencie informações de contato direto dos responsáveis.
           </p>
         </div>
-        <div className="flex items-center gap-3 bg-white/10 px-5 py-3 rounded-2xl border border-white/10 backdrop-blur-sm self-stretch md:self-auto justify-between md:justify-start">
+        <div className="flex items-center gap-3 bg-slate-800 px-5 py-3 rounded-2xl border border-slate-700 self-stretch md:self-auto justify-between md:justify-start">
           <div className="text-right">
-            <span className="text-[10px] text-indigo-200 uppercase font-black tracking-wider block">Total de Alunos</span>
+            <span className="text-[10px] text-slate-300 uppercase font-bold tracking-wider block">Total de Alunos</span>
             <span className="text-2xl font-black text-white">{students.length}</span>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-indigo-500/30 flex items-center justify-center text-white text-lg">
+          <div className="w-10 h-10 rounded-xl bg-slate-700 flex items-center justify-center text-white text-lg">
             <i className="fas fa-users"></i>
           </div>
         </div>
@@ -218,11 +218,11 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
         <section ref={formRef} className="lg:col-span-1 bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-6 h-fit lg:sticky lg:top-4">
           <div className="flex items-center justify-between">
             <h3 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-              <i className={`fas ${editingStudent ? 'fa-edit text-amber-500' : 'fa-user-plus text-indigo-500'}`}></i>
+              <i className={`fas ${editingStudent ? 'fa-edit text-slate-700' : 'fa-user-plus text-slate-700'}`}></i>
               {editingStudent ? 'Editar Aluno' : 'Cadastrar Novo Aluno'}
             </h3>
             {editingStudent && (
-              <span className="text-[10px] bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full font-bold uppercase tracking-wider">
+              <span className="text-[10px] bg-slate-200 text-slate-800 px-2.5 py-1 rounded-full font-bold uppercase tracking-wider">
                 Em Edição
               </span>
             )}
@@ -243,7 +243,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
               </label>
               <input 
                 type="text" 
-                className={`w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none font-mono text-sm ${editingStudent ? 'opacity-50 cursor-not-allowed bg-slate-100' : ''}`}
+                className={`w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none font-mono text-sm ${editingStudent ? 'opacity-50 cursor-not-allowed bg-slate-100' : ''}`}
                 value={editingStudent ? editingStudent.matricula : newStudent.matricula}
                 onChange={e => !editingStudent && setNewStudent({...newStudent, matricula: e.target.value})}
                 disabled={!!editingStudent}
@@ -255,12 +255,12 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
             {/* Nome Completo */}
             <div>
               <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
-                Nome Completo <span className="text-red-500">*</span>
+                Nome Completo <span className="text-rose-600">*</span>
               </label>
               <input 
                 ref={nameInputRef}
                 type="text" 
-                className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-semibold"
+                className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-sm font-semibold"
                 value={editingStudent ? editingStudent.name : newStudent.name}
                 onChange={e => editingStudent 
                   ? setEditingStudent({...editingStudent, name: e.target.value})
@@ -280,7 +280,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
                 <i className="fas fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                 <input 
                   type="email" 
-                  className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm"
+                  className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-sm"
                   value={editingStudent ? (editingStudent.email || '') : (newStudent.email || '')}
                   onChange={e => editingStudent 
                     ? setEditingStudent({...editingStudent, email: e.target.value})
@@ -294,7 +294,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
             {/* Série, Turno e Turma */}
             <div className="p-4 bg-slate-50/70 rounded-2xl border border-slate-200/80 space-y-3.5">
               <span className="text-[11px] font-black text-slate-600 uppercase tracking-wider block flex items-center gap-1.5">
-                <i className="fas fa-chalkboard-teacher text-indigo-500"></i>
+                <i className="fas fa-chalkboard-teacher text-slate-600"></i>
                 Classificação Escolar
               </span>
 
@@ -302,12 +302,12 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
               <div>
                 <div className="flex justify-between items-center mb-1">
                   <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    Série <span className="text-red-500">*</span>
+                    Série <span className="text-rose-600">*</span>
                   </label>
                   <button
                     type="button"
                     onClick={() => setIsCreatingSerie(prev => !prev)}
-                    className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition-colors"
+                    className="text-[11px] font-bold text-slate-700 hover:text-slate-900 flex items-center gap-1 transition-colors"
                   >
                     <i className={`fas ${isCreatingSerie ? 'fa-times' : 'fa-plus'}`}></i>
                     {isCreatingSerie ? 'Cancelar' : 'Criar Série'}
@@ -316,7 +316,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
 
                 {!isCreatingSerie ? (
                   <select 
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-semibold text-slate-800"
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-sm font-semibold text-slate-800"
                     value={editingStudent ? editingStudent.sala : newStudent.sala}
                     onChange={e => editingStudent 
                       ? setEditingStudent({...editingStudent, sala: e.target.value})
@@ -335,14 +335,14 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
                       value={newSerieInput}
                       onChange={e => setNewSerieInput(e.target.value)}
                       placeholder="Ex: 4º Ano, 9º Ano EF..."
-                      className="flex-1 px-3 py-1.5 bg-white border border-indigo-300 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none shadow-xs"
+                      className="flex-1 px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-slate-400 outline-none shadow-xs"
                       autoFocus
                     />
                     <button
                       type="button"
                       onClick={handleAddNewSerie}
                       disabled={!newSerieInput.trim()}
-                      className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-bold rounded-xl text-xs transition-colors shrink-0"
+                      className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white font-bold rounded-xl text-xs transition-colors shrink-0"
                     >
                       Adicionar
                     </button>
@@ -354,12 +354,12 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
               <div>
                 <div className="flex justify-between items-center mb-1">
                   <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    Turno <span className="text-red-500">*</span>
+                    Turno <span className="text-rose-600">*</span>
                   </label>
                   <button
                     type="button"
                     onClick={() => setIsCreatingTurno(prev => !prev)}
-                    className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition-colors"
+                    className="text-[11px] font-bold text-slate-700 hover:text-slate-900 flex items-center gap-1 transition-colors"
                   >
                     <i className={`fas ${isCreatingTurno ? 'fa-times' : 'fa-plus'}`}></i>
                     {isCreatingTurno ? 'Cancelar' : 'Criar Turno'}
@@ -368,7 +368,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
 
                 {!isCreatingTurno ? (
                   <select
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-semibold text-slate-800"
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-sm font-semibold text-slate-800"
                     value={editingStudent ? editingStudent.turno : newStudent.turno}
                     onChange={e => editingStudent 
                       ? setEditingStudent({...editingStudent, turno: e.target.value})
@@ -387,14 +387,14 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
                       value={newTurnoInput}
                       onChange={e => setNewTurnoInput(e.target.value)}
                       placeholder="Ex: Intermediário, Vespertino..."
-                      className="flex-1 px-3 py-1.5 bg-white border border-indigo-300 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none shadow-xs"
+                      className="flex-1 px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-slate-400 outline-none shadow-xs"
                       autoFocus
                     />
                     <button
                       type="button"
                       onClick={handleAddNewTurno}
                       disabled={!newTurnoInput.trim()}
-                      className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-bold rounded-xl text-xs transition-colors shrink-0"
+                      className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white font-bold rounded-xl text-xs transition-colors shrink-0"
                     >
                       Adicionar
                     </button>
@@ -415,7 +415,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
                 <input 
                   type="text" 
                   maxLength={10}
-                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-bold text-slate-800 uppercase"
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-sm font-bold text-slate-800 uppercase"
                   value={editingStudent ? (editingStudent.turma || '') : (newStudent.turma || '')}
                   onChange={e => {
                     const val = e.target.value.slice(0, 10);
@@ -435,9 +435,9 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
             </div>
 
             {/* Contato do Responsável (Nome, E-mail, Telefone) */}
-            <div className="p-4 bg-indigo-50/60 rounded-2xl border border-indigo-100 space-y-3">
-              <div className="flex items-center gap-2 text-indigo-900 font-bold text-xs uppercase tracking-wider">
-                <i className="fas fa-user-friends text-indigo-600"></i>
+            <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+              <div className="flex items-center gap-2 text-slate-800 font-bold text-xs uppercase tracking-wider">
+                <i className="fas fa-user-friends text-slate-600"></i>
                 <span>Contato do Responsável</span>
               </div>
               
@@ -449,7 +449,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
                   <i className="fas fa-user absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                   <input 
                     type="text" 
-                    className="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-xs font-medium text-slate-800"
+                    className="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-xs font-medium text-slate-800"
                     value={editingStudent ? (editingStudent.responsibleName || '') : (newStudent.responsibleName || '')}
                     onChange={e => editingStudent 
                       ? setEditingStudent({...editingStudent, responsibleName: e.target.value})
@@ -468,7 +468,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
                   <i className="fas fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                   <input 
                     type="email" 
-                    className="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-xs font-medium text-slate-800"
+                    className="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-xs font-medium text-slate-800"
                     value={editingStudent ? (editingStudent.responsibleEmail || '') : (newStudent.responsibleEmail || '')}
                     onChange={e => editingStudent 
                       ? setEditingStudent({...editingStudent, responsibleEmail: e.target.value})
@@ -487,7 +487,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
                   <i className="fas fa-phone-alt absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                   <input 
                     type="tel" 
-                    className="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-xs font-mono font-medium text-slate-800"
+                    className="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-xs font-mono font-medium text-slate-800"
                     value={editingStudent ? (editingStudent.responsiblePhone || '') : (newStudent.responsiblePhone || '')}
                     onChange={e => editingStudent 
                       ? setEditingStudent({...editingStudent, responsiblePhone: e.target.value})
@@ -507,7 +507,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
               <div className="relative">
                 <input 
                   type={showPassword ? "text" : "password"}
-                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none pr-10 text-sm font-mono"
+                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none pr-10 text-sm font-mono"
                   value={editingStudent ? (editingStudent.password || '') : (newStudent.password || '')}
                   onChange={e => editingStudent 
                     ? setEditingStudent({...editingStudent, password: e.target.value})
@@ -531,7 +531,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
             <div className="flex gap-2 pt-2">
               <button 
                 type="submit"
-                className={`flex-1 ${editingStudent ? 'bg-amber-500 hover:bg-amber-600' : 'bg-indigo-600 hover:bg-indigo-700'} text-white font-bold py-3 rounded-xl shadow-lg transition-all active:scale-95 text-sm flex items-center justify-center gap-2`}
+                className="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl shadow-sm transition-all active:scale-95 text-sm flex items-center justify-center gap-2"
               >
                 <i className={`fas ${editingStudent ? 'fa-check' : 'fa-user-check'}`}></i>
                 {editingStudent ? 'Atualizar Aluno' : 'Cadastrar Aluno'}
@@ -560,7 +560,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
               <h3 className="text-xl font-bold text-slate-800 flex items-center gap-2">
                 <i className="fas fa-users text-slate-400"></i>
                 Alunos Matriculados
-                <span className="bg-indigo-50 text-indigo-700 text-xs px-2.5 py-0.5 rounded-full ml-2 font-bold">
+                <span className="bg-slate-100 text-slate-700 border border-slate-200 text-xs px-2.5 py-0.5 rounded-full ml-2 font-bold">
                   {filteredStudents.length} {filteredStudents.length === 1 ? 'aluno' : 'alunos'}
                 </span>
               </h3>
@@ -572,7 +572,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
               <input 
                 type="text" 
                 placeholder="Buscar por nome, matrícula, turma, responsável..." 
-                className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-xs font-semibold"
+                className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-xs font-semibold"
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
               />
@@ -604,12 +604,12 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
                   filteredStudents.map(student => (
                     <tr 
                       key={student.matricula} 
-                      className={`transition-colors ${editingStudent?.matricula === student.matricula ? 'bg-amber-50/70' : 'hover:bg-slate-50/80'}`}
+                      className={`transition-colors ${editingStudent?.matricula === student.matricula ? 'bg-slate-100' : 'hover:bg-slate-50/80'}`}
                     >
                       {/* Matrícula & Nome & Email */}
                       <td className="p-3.5">
                         <div className="flex flex-col">
-                          <span className="font-mono text-xs text-indigo-700 font-bold">{student.matricula}</span>
+                          <span className="font-mono text-xs text-slate-700 font-bold">{student.matricula}</span>
                           <span className="font-bold text-slate-900 text-sm">{student.name}</span>
                           {student.email ? (
                             <span className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
@@ -620,7 +620,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
                             <span className="text-[10px] text-slate-400 italic">Sem e-mail cadastrado</span>
                           )}
                           {editingStudent?.matricula === student.matricula && (
-                            <span className="text-[10px] text-amber-600 font-bold uppercase tracking-wider mt-0.5">
+                            <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider mt-0.5">
                               ● Editando agora
                             </span>
                           )}
@@ -632,7 +632,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
                         <div className="flex flex-col">
                           <span className="text-xs font-bold text-slate-800">{student.sala || 'N/A'}</span>
                           <div className="flex items-center gap-1.5 mt-0.5">
-                            <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 max-w-[120px] truncate" title={student.turma}>
+                            <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 max-w-[120px] truncate" title={student.turma}>
                               Turma {student.turma || 'N/A'}
                             </span>
                           </div>
@@ -641,17 +641,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
 
                       {/* Turno */}
                       <td className="p-3.5">
-                        <span className={`text-xs font-bold px-2.5 py-1 rounded-full inline-block ${
-                          (student.turno || 'Integral') === 'Integral' 
-                            ? 'bg-sky-100 text-sky-800' 
-                            : (student.turno || '') === 'Manhã'
-                            ? 'bg-amber-100 text-amber-800'
-                            : (student.turno || '') === 'Tarde'
-                            ? 'bg-orange-100 text-orange-800'
-                            : (student.turno || '') === 'Noite'
-                            ? 'bg-purple-100 text-purple-800'
-                            : 'bg-indigo-100 text-indigo-800'
-                        }`}>
+                        <span className="text-xs font-bold px-2.5 py-1 rounded-full inline-block bg-slate-100 text-slate-700 border border-slate-200">
                           {student.turno || 'Integral'}
                         </span>
                       </td>
@@ -662,7 +652,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
                           <div className="space-y-1">
                             {student.responsibleName && (
                               <div className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                                <i className="fas fa-user-circle text-indigo-500 text-[11px]"></i>
+                                <i className="fas fa-user-circle text-slate-500 text-[11px]"></i>
                                 <span className="truncate max-w-[150px]">{student.responsibleName}</span>
                               </div>
                             )}
@@ -670,7 +660,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
                               {student.responsiblePhone && (
                                 <a 
                                   href={`tel:${student.responsiblePhone}`}
-                                  className="inline-flex items-center gap-1 text-[10px] font-mono font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-md border border-emerald-200 transition-colors"
+                                  className="inline-flex items-center gap-1 text-[10px] font-mono font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 transition-colors"
                                   title="Ligar para responsável"
                                 >
                                   <i className="fas fa-phone-alt text-[9px]"></i>
@@ -680,7 +670,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
                               {student.responsibleEmail && (
                                 <a 
                                   href={`mailto:${student.responsibleEmail}`}
-                                  className="inline-flex items-center gap-1 text-[10px] bg-blue-50 hover:bg-blue-100 text-blue-700 px-2 py-0.5 rounded-md border border-blue-200 transition-colors"
+                                  className="inline-flex items-center gap-1 text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200 transition-colors"
                                   title="Enviar e-mail ao responsável"
                                 >
                                   <i className="fas fa-envelope text-[9px]"></i>
@@ -693,7 +683,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
                           <button
                             type="button"
                             onClick={() => setEditingStudent(student)}
-                            className="text-[11px] text-slate-400 hover:text-indigo-600 flex items-center gap-1 font-medium transition-colors"
+                            className="text-[11px] text-slate-400 hover:text-slate-700 flex items-center gap-1 font-medium transition-colors"
                           >
                             <i className="fas fa-plus-circle text-[10px]"></i>
                             Adicionar responsável
@@ -707,7 +697,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
                           <button
                             type="button"
                             onClick={() => setSelectedContactStudent(student)}
-                            className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                            className="p-2 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
                             title="Ver detalhes de contato"
                           >
                             <i className="fas fa-address-card"></i>
@@ -715,14 +705,14 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
                         )}
                         <button 
                           onClick={() => setEditingStudent(student)}
-                          className={`p-2 rounded-lg transition-colors ${editingStudent?.matricula === student.matricula ? 'text-amber-600 bg-amber-100' : 'text-amber-500 hover:bg-amber-50'}`}
+                          className={`p-2 rounded-lg transition-colors ${editingStudent?.matricula === student.matricula ? 'text-slate-900 bg-slate-200' : 'text-slate-600 hover:bg-slate-100'}`}
                           title="Editar aluno"
                         >
                           <i className="fas fa-pencil-alt"></i>
                         </button>
                         <button 
                           onClick={() => confirmDeleteStudent(student.matricula)}
-                          className="p-2 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                          className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
                           title="Excluir aluno"
                         >
                           <i className="fas fa-trash"></i>
@@ -750,7 +740,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
           <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-100 animate-scaleIn space-y-6">
             <div className="flex justify-between items-start">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl">
+                <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center text-xl">
                   <i className="fas fa-id-badge"></i>
                 </div>
                 <div>
@@ -768,14 +758,14 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
 
             <div className="space-y-4">
               {/* Informações Escolares */}
-              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-150 grid grid-cols-3 gap-2 text-center">
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 grid grid-cols-3 gap-2 text-center">
                 <div>
                   <span className="text-[10px] text-slate-400 uppercase font-black block">Série</span>
                   <span className="text-xs font-bold text-slate-800">{selectedContactStudent.sala || 'N/A'}</span>
                 </div>
                 <div>
                   <span className="text-[10px] text-slate-400 uppercase font-black block">Turma</span>
-                  <span className="text-xs font-bold text-indigo-700">{selectedContactStudent.turma || 'N/A'}</span>
+                  <span className="text-xs font-bold text-slate-800">{selectedContactStudent.turma || 'N/A'}</span>
                 </div>
                 <div>
                   <span className="text-[10px] text-slate-400 uppercase font-black block">Turno</span>
@@ -784,9 +774,9 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
               </div>
 
               {/* Contato do Aluno */}
-              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-150 space-y-2">
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
                 <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                  <i className="fas fa-envelope text-indigo-500"></i>
+                  <i className="fas fa-envelope text-slate-500"></i>
                   E-mail do Aluno
                 </span>
                 <p className="text-sm font-semibold text-slate-800">
@@ -795,21 +785,21 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
               </div>
 
               {/* Contato do Responsável */}
-              <div className="p-5 bg-indigo-50/70 rounded-2xl border border-indigo-100 space-y-3">
-                <span className="text-[10px] font-black uppercase tracking-wider text-indigo-900 flex items-center gap-1.5">
-                  <i className="fas fa-user-friends text-indigo-600"></i>
+              <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+                <span className="text-[10px] font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                  <i className="fas fa-user-friends text-slate-600"></i>
                   Dados do Responsável
                 </span>
                 
                 <div className="space-y-2 text-xs">
-                  <div className="flex justify-between py-1 border-b border-indigo-100/70">
+                  <div className="flex justify-between py-1 border-b border-slate-200">
                     <span className="text-slate-500">Nome:</span>
                     <span className="font-bold text-slate-900">{selectedContactStudent.responsibleName || 'Não informado'}</span>
                   </div>
-                  <div className="flex justify-between py-1 border-b border-indigo-100/70">
+                  <div className="flex justify-between py-1 border-b border-slate-200">
                     <span className="text-slate-500">Telefone:</span>
                     {selectedContactStudent.responsiblePhone ? (
-                      <a href={`tel:${selectedContactStudent.responsiblePhone}`} className="font-mono font-bold text-emerald-700 hover:underline flex items-center gap-1">
+                      <a href={`tel:${selectedContactStudent.responsiblePhone}`} className="font-mono font-bold text-slate-800 hover:underline flex items-center gap-1">
                         <i className="fas fa-phone-alt text-[10px]"></i>
                         {selectedContactStudent.responsiblePhone}
                       </a>
@@ -820,7 +810,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
                   <div className="flex justify-between py-1">
                     <span className="text-slate-500">E-mail:</span>
                     {selectedContactStudent.responsibleEmail ? (
-                      <a href={`mailto:${selectedContactStudent.responsibleEmail}`} className="font-bold text-indigo-700 hover:underline flex items-center gap-1">
+                      <a href={`mailto:${selectedContactStudent.responsibleEmail}`} className="font-bold text-slate-800 hover:underline flex items-center gap-1">
                         <i className="fas fa-envelope text-[10px]"></i>
                         {selectedContactStudent.responsibleEmail}
                       </a>
@@ -839,7 +829,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
                   setEditingStudent(selectedContactStudent);
                   setSelectedContactStudent(null);
                 }}
-                className="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-xs transition-colors flex items-center justify-center gap-2"
+                className="flex-1 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs transition-colors flex items-center justify-center gap-2"
               >
                 <i className="fas fa-pencil-alt"></i>
                 Editar Dados

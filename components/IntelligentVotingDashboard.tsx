@@ -30,14 +30,14 @@ interface IntelligentVotingDashboardProps {
 }
 
 const BAR_COLORS = [
-  '#4F46E5', // Indigo
-  '#10B981', // Emerald
-  '#F59E0B', // Amber
-  '#0EA5E9', // Sky
-  '#8B5CF6', // Violet
-  '#EC4899', // Pink
-  '#14B8A6', // Teal
-  '#F97316'  // Orange
+  '#1E293B', // Slate 800
+  '#3B526B', // Steel Slate
+  '#475569', // Slate 600
+  '#64748B', // Slate 500
+  '#334155', // Slate 700
+  '#7C8FA6', // Muted Slate Blue
+  '#94A3B8', // Slate 400
+  '#0F172A'  // Slate 900
 ];
 
 const CustomYAxisTick: React.FC<any> = ({ x, y, payload }) => {
@@ -371,21 +371,20 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
   };
 
   const SERIE_COLORS: Record<string, string> = {
-    '1º Ano': '#0EA5E9',
-    '2º Ano': '#F43F5E',
-    '3º Ano': '#6366F1'
+    '1º Ano': '#1E293B',
+    '2º Ano': '#475569',
+    '3º Ano': '#94A3B8'
   };
 
   return (
     <div className="w-full space-y-6 animate-fadeIn min-w-0">
       {/* Top Header Card */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-slate-800">
-        <div className="absolute right-0 top-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div className="bg-slate-900 text-white p-6 sm:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-slate-800">
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 relative z-10">
           <div>
             <div className="flex items-center gap-3 mb-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-              <span className="text-xs font-black uppercase tracking-widest text-emerald-400 bg-emerald-950/80 px-3 py-1 rounded-full border border-emerald-800">
+              <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span className="text-xs font-black uppercase tracking-widest text-slate-200 bg-slate-800 px-3 py-1 rounded-full border border-slate-700">
                 Apuração em Tempo Real
               </span>
               {lastSync && (
@@ -398,7 +397,7 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
               Dashboard Inteligente de Votações
             </h2>
             <p className="text-slate-300 text-sm max-w-2xl mt-1">
-              Controle quantitativo e qualitativo das urnas escolares com visualização Recharts, gráficos interativos e auditoria completa.
+              Controle qualitativo e quantitativo das urnas escolares com visualização Recharts, gráficos interativos e auditoria completa.
             </p>
           </div>
 
@@ -408,7 +407,7 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
                 type="button"
                 onClick={onRefresh}
                 disabled={isSyncing}
-                className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition-all border border-white/15 cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition-all border border-slate-700 cursor-pointer disabled:opacity-50"
                 title="Sincronizar com banco de dados agora"
               >
                 <i className={`fas fa-sync-alt ${isSyncing ? 'fa-spin' : ''}`}></i>
@@ -419,7 +418,7 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
               type="button"
               onClick={handleExportCSV}
               disabled={auditList.length === 0}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition-all shadow-md shadow-indigo-600/30 cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-slate-100 text-slate-900 rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer disabled:opacity-50"
               title="Exportar dados da apuração para CSV"
             >
               <i className="fas fa-file-csv"></i>
@@ -429,23 +428,23 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
         </div>
 
         {/* Global KPI Strip inside header */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-white/10">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-slate-800">
           <div>
             <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Votos Filtrados</p>
             <p className="text-2xl sm:text-3xl font-black text-white mt-0.5">{filteredSelections.length}</p>
-            <p className="text-[11px] text-indigo-300">Total apurado no recorte</p>
+            <p className="text-[11px] text-slate-400">Total apurado no recorte</p>
           </div>
           <div>
             <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Eleitores Ativos</p>
             <p className="text-2xl sm:text-3xl font-black text-white mt-0.5">{uniqueVoterMatriculas}</p>
-            <p className="text-[11px] text-emerald-300">{turnoutPercentage}% do corpo discente</p>
+            <p className="text-[11px] text-slate-400">{turnoutPercentage}% do corpo discente</p>
           </div>
           <div>
             <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Opção em Destaque</p>
             <p className="text-base sm:text-lg font-bold text-white truncate mt-1">
               {leadingOption ? leadingOption.name : 'Aguardando votos'}
             </p>
-            <p className="text-[11px] text-amber-300 font-mono">
+            <p className="text-[11px] text-slate-300 font-mono">
               {leadingOption ? `${leadingOption.votos} votos (${leadingOption.percentual}% de ${totalStudentsCount} alunos)` : '-'}
             </p>
           </div>
@@ -454,7 +453,7 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
             <p className="text-2xl sm:text-3xl font-black text-white mt-0.5">
               {presentCountOnDay > 0 ? presentCountOnDay : 'N/D'}
             </p>
-            <p className="text-[11px] text-sky-300">
+            <p className="text-[11px] text-slate-400">
               {presentCountOnDay > 0 ? `${presencePercentageOnDay}% de ${totalStudentsCount} alunos` : 'Sem chamada registrada'}
             </p>
           </div>
@@ -465,7 +464,7 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
       <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
           <h3 className="text-xs font-black text-slate-600 uppercase tracking-widest flex items-center gap-2">
-            <i className="fas fa-filter text-indigo-600"></i>
+            <i className="fas fa-filter text-slate-700"></i>
             Filtros Dinâmicos da Apuração
           </h3>
           {(selectedCategory !== 'Todas' || selectedSessionId !== 'all' || dateScope !== 'all' || selectedTurno !== 'all' || selectedSala !== 'all') && (
@@ -477,7 +476,7 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
                 setSelectedTurno('all');
                 setSelectedSala('all');
               }}
-              className="text-xs font-bold text-indigo-600 hover:text-indigo-800 underline transition-colors"
+              className="text-xs font-bold text-slate-700 hover:text-slate-900 underline transition-colors"
             >
               Limpar Todos os Filtros
             </button>
@@ -586,7 +585,7 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
           <div className="flex flex-wrap justify-between items-start sm:items-center gap-2">
             <div className="min-w-0">
               <h3 className="text-base sm:text-lg font-black text-slate-800 flex items-center gap-2">
-                <i className="fas fa-poll text-indigo-600 shrink-0"></i>
+                <i className="fas fa-poll text-slate-700 shrink-0"></i>
                 <span>Resultado Geral das Urnas</span>
               </h3>
               <p className="text-xs text-slate-500">
@@ -597,7 +596,7 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
               <span className="text-xs font-bold bg-slate-100 text-slate-600 px-3 py-1 rounded-full font-mono">
                 {totalStudentsCount} alunos
               </span>
-              <span className="text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full font-mono">
+              <span className="text-xs font-bold bg-slate-100 text-slate-800 px-3 py-1 rounded-full font-mono border border-slate-200">
                 {filteredSelections.length} votos
               </span>
             </div>
@@ -660,7 +659,7 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
                     <p className="text-xs font-bold text-slate-800 truncate">{item.name}</p>
                     <p className="text-[10px] text-slate-400 font-mono truncate">ID: {item.identificador}</p>
                   </div>
-                  <span className="text-xs font-black text-indigo-600 font-mono shrink-0 whitespace-nowrap">
+                  <span className="text-xs font-black text-slate-800 font-mono shrink-0 whitespace-nowrap">
                     {item.votos} ({item.percentual}%)
                   </span>
                 </div>
@@ -673,7 +672,7 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
         <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm space-y-4 flex flex-col justify-between min-w-0">
           <div>
             <h3 className="text-base sm:text-lg font-black text-slate-800 flex items-center gap-2">
-              <i className="fas fa-chart-pie text-emerald-600 shrink-0"></i>
+              <i className="fas fa-chart-pie text-slate-700 shrink-0"></i>
               <span>Engajamento por Série</span>
             </h3>
             <p className="text-xs text-slate-500">
@@ -733,7 +732,7 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
           <div className="flex justify-between items-center">
             <div>
               <h3 className="text-base sm:text-lg font-black text-slate-800 flex items-center gap-2">
-                <i className="fas fa-chart-line text-indigo-600"></i>
+                <i className="fas fa-chart-line text-slate-700"></i>
                 Fluxo Temporal da Votação
               </h3>
               <p className="text-xs text-slate-500">
@@ -753,8 +752,8 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
                 <AreaChart data={timeSeriesData} margin={{ left: 0, right: 20, top: 10, bottom: 0 }}>
                   <defs>
                     <linearGradient id="areaGradientVotacao" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#4F46E5" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#4F46E5" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="#334155" stopOpacity={0.2} />
+                      <stop offset="95%" stopColor="#334155" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
@@ -767,8 +766,8 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
                   <Area
                     type="monotone"
                     dataKey="votos"
-                    stroke="#4F46E5"
-                    strokeWidth={3}
+                    stroke="#334155"
+                    strokeWidth={2.5}
                     fillOpacity={1}
                     fill="url(#areaGradientVotacao)"
                   />
@@ -786,7 +785,7 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
         <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm space-y-4 min-w-0">
           <div>
             <h3 className="text-base sm:text-lg font-black text-slate-800 flex items-center gap-2">
-              <i className="fas fa-trophy text-amber-500 shrink-0"></i>
+              <i className="fas fa-trophy text-slate-700 shrink-0"></i>
               <span>Ranking de Turmas</span>
             </h3>
             <p className="text-xs text-slate-500">
@@ -805,13 +804,13 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
                       </span>
                       <span className="truncate" title={item.name}>{item.name}</span>
                     </span>
-                    <span className="font-mono text-indigo-600 shrink-0 whitespace-nowrap">
+                    <span className="font-mono text-slate-800 shrink-0 whitespace-nowrap">
                       {item.count} votos ({item.percentual}%)
                     </span>
                   </div>
                   <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-indigo-500 to-indigo-600 rounded-full transition-all duration-500"
+                      className="h-full bg-slate-800 rounded-full transition-all duration-500"
                       style={{ width: `${Math.min(100, item.percentual)}%` }}
                     ></div>
                   </div>
@@ -831,7 +830,7 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <h3 className="text-lg font-black text-slate-800 flex items-center gap-2">
-              <i className="fas fa-history text-indigo-600"></i>
+              <i className="fas fa-history text-slate-700"></i>
               Auditoria & Log Histórico de Votos
             </h3>
             <p className="text-xs text-slate-500">
@@ -846,7 +845,7 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
               placeholder="Buscar por estudante, matrícula, turma..."
               value={searchAuditQuery}
               onChange={e => setSearchAuditQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium outline-none focus:ring-2 focus:ring-slate-400"
             />
           </div>
         </div>
@@ -874,20 +873,16 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
                     <td className="p-3.5 font-semibold text-slate-600">{item.sala}</td>
                     <td className="p-3.5 text-slate-600">{item.turma}</td>
                     <td className="p-3.5">
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                        item.turno === 'Manhã' ? 'bg-sky-50 text-sky-700 border border-sky-200' :
-                        item.turno === 'Tarde' ? 'bg-amber-50 text-amber-700 border border-amber-200' :
-                        'bg-indigo-50 text-indigo-700 border border-indigo-200'
-                      }`}>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                         {item.turno}
                       </span>
                     </td>
                     <td className="p-3.5">
-                      <span className="text-[10px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full border border-slate-200">
                         {item.category}
                       </span>
                     </td>
-                    <td className="p-3.5 font-bold text-indigo-700">
+                    <td className="p-3.5 font-bold text-slate-900">
                       {item.votedFor}
                     </td>
                     <td className="p-3.5 text-[11px] font-mono text-slate-400">

@@ -92,14 +92,14 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-700 via-indigo-600 to-purple-700 text-white p-6 sm:p-7 relative shrink-0">
+        <div className="bg-slate-900 text-white p-6 sm:p-7 relative shrink-0 border-b border-slate-800">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center text-xl font-black text-white shadow-inner">
+              <div className="w-12 h-12 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xl font-black text-white shadow-inner">
                 <i className="fas fa-address-book"></i>
               </div>
               <div>
-                <span className="text-[11px] font-black uppercase tracking-wider text-indigo-200 block">
+                <span className="text-[11px] font-black uppercase tracking-wider text-slate-300 block">
                   Portal do Aluno • Contatos
                 </span>
                 <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white">
@@ -117,7 +117,7 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
               <i className="fas fa-times"></i>
             </button>
           </div>
-          <p className="text-xs sm:text-sm text-indigo-100 mt-2 font-medium leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-300 mt-2 font-medium leading-relaxed">
             Você pode atualizar seu <strong>e-mail</strong> e os dados de contato do seu <strong>responsável legal</strong> (nome, telefone e e-mail). Matrícula e registros escolares são bloqueados por segurança.
           </p>
         </div>
@@ -142,7 +142,7 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
           <div className="bg-slate-50/80 border border-slate-200 rounded-2xl p-4 sm:p-5 relative">
             <div className="flex items-center justify-between mb-3 border-b border-slate-200/80 pb-2.5">
               <div className="flex items-center gap-2">
-                <i className="fas fa-id-card-clip text-indigo-600 text-sm"></i>
+                <i className="fas fa-id-card-clip text-slate-600 text-sm"></i>
                 <span className="text-xs font-black text-slate-700 uppercase tracking-wider">
                   Identificação Escolar Oficial
                 </span>
@@ -199,15 +199,15 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
             </div>
 
             <p className="text-[10px] text-slate-400 mt-2.5 flex items-center gap-1 font-medium">
-              <i className="fas fa-info-circle text-indigo-500 text-xs"></i>
+              <i className="fas fa-info-circle text-slate-500 text-xs"></i>
               Para retificar nome, turma ou dados escolares, procure a secretaria ou coordenação da instituição.
             </p>
           </div>
 
           {/* Seção 2: E-mail do Aluno (Editável) */}
-          <div className="bg-white border border-indigo-100 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs">
+              <div className="w-6 h-6 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center text-xs">
                 <i className="fas fa-envelope"></i>
               </div>
               <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider">
@@ -226,7 +226,7 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="exemplo.aluno@escola.gov.br"
-                  className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all shadow-xs"
+                  className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-slate-400 focus:border-slate-400 outline-none transition-all shadow-xs"
                 />
               </div>
               <p className="text-[11px] text-slate-500 mt-1">
@@ -236,15 +236,15 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
           </div>
 
           {/* Seção 3: Dados do Responsável Legal (Editáveis) */}
-          <div className="p-4 sm:p-5 bg-gradient-to-br from-indigo-50/70 via-purple-50/40 to-slate-50 rounded-2xl border border-indigo-100/90 space-y-4">
+          <div className="p-4 sm:p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-4">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-indigo-950 font-black text-xs uppercase tracking-wider">
-                <div className="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs shadow-xs">
+              <div className="flex items-center gap-2 text-slate-800 font-black text-xs uppercase tracking-wider">
+                <div className="w-6 h-6 rounded-lg bg-slate-800 text-white flex items-center justify-center text-xs shadow-xs">
                   <i className="fas fa-user-shield"></i>
                 </div>
                 <span>Dados do Responsável Legal</span>
               </div>
-              <span className="text-[10px] font-bold text-indigo-700 bg-indigo-100/70 px-2 py-0.5 rounded-md">
+              <span className="text-[10px] font-bold text-slate-700 bg-slate-200/80 px-2 py-0.5 rounded-md">
                 Pai, Mãe ou Tutor
               </span>
             </div>
@@ -266,7 +266,7 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                     value={responsibleName}
                     onChange={(e) => setResponsibleName(e.target.value)}
                     placeholder="Ex: Maria de Santana (Mãe/Pai/Tutor)"
-                    className="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all shadow-xs"
+                    className="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-slate-400 focus:border-slate-400 outline-none transition-all shadow-xs"
                   />
                 </div>
               </div>
@@ -283,7 +283,7 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                     value={responsiblePhone}
                     onChange={(e) => setResponsiblePhone(e.target.value)}
                     placeholder="(91) 98765-4321"
-                    className="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all shadow-xs"
+                    className="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-slate-400 focus:border-slate-400 outline-none transition-all shadow-xs"
                   />
                 </div>
               </div>
@@ -300,7 +300,7 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
                     value={responsibleEmail}
                     onChange={(e) => setResponsibleEmail(e.target.value)}
                     placeholder="responsavel@gmail.com"
-                    className="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all shadow-xs"
+                    className="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-slate-400 focus:border-slate-400 outline-none transition-all shadow-xs"
                   />
                 </div>
               </div>
@@ -320,7 +320,7 @@ export const StudentProfileModal: React.FC<StudentProfileModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-black text-xs uppercase tracking-wider shadow-md shadow-indigo-600/25 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+              className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs uppercase tracking-wider shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

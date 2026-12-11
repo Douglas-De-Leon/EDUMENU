@@ -109,8 +109,8 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({
           onClick={() => setActiveTab('schools')}
           className={`py-3 px-6 font-bold text-sm rounded-t-xl transition-colors ${
             activeTab === 'schools' 
-              ? 'bg-indigo-50 text-indigo-700 border-b-2 border-indigo-600' 
-              : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+              ? 'bg-slate-900 text-white border-b-2 border-slate-900' 
+              : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
           }`}
         >
           <i className="fas fa-school mr-2"></i> Escolas
@@ -119,8 +119,8 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({
           onClick={() => setActiveTab('admins')}
           className={`py-3 px-6 font-bold text-sm rounded-t-xl transition-colors ${
             activeTab === 'admins' 
-              ? 'bg-indigo-50 text-indigo-700 border-b-2 border-indigo-600' 
-              : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+              ? 'bg-slate-900 text-white border-b-2 border-slate-900' 
+              : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
           }`}
         >
           <i className="fas fa-users-cog mr-2"></i> Gestores
@@ -131,22 +131,22 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({
         <div className="space-y-8">
           <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">
             <h3 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
-              <i className="fas fa-plus-circle text-indigo-500"></i>
+              <i className="fas fa-plus-circle text-slate-700"></i>
               Cadastrar Nova Escola
             </h3>
             
-            <form onSubmit={handleAddSchool} className="flex gap-4 items-end">
+            <form onSubmit={handleAddSchool} className="flex flex-col sm:flex-row gap-4 sm:items-end">
               <div className="flex-grow space-y-1">
                 <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Nome da Escola</label>
                 <input 
                   required
                   placeholder="Ex: Escola Estadual Machado de Assis"
-                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
+                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none transition-all"
                   value={newSchoolName}
                   onChange={e => setNewSchoolName(e.target.value)}
                 />
               </div>
-              <button className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-3 h-[50px] rounded-xl shadow-md transition-all active:scale-95 whitespace-nowrap">
+              <button className="bg-slate-900 hover:bg-slate-800 text-white font-bold px-8 py-3 h-[50px] rounded-xl shadow-sm transition-all active:scale-95 whitespace-nowrap">
                 Cadastrar Escola
               </button>
             </form>
@@ -161,7 +161,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {schools.length > 0 ? (
                 schools.map(school => (
-                  <div key={school.id} className="flex justify-between items-center p-5 bg-slate-50 rounded-2xl border border-slate-100 hover:bg-white hover:shadow-md hover:border-indigo-100 transition-all">
+                  <div key={school.id} className="flex justify-between items-center p-5 bg-slate-50 rounded-2xl border border-slate-200/70 hover:bg-white hover:shadow-md hover:border-slate-300 transition-all">
                     <div className="overflow-hidden">
                       <p className="font-bold text-slate-800 truncate">{school.name}</p>
                       <p className="text-xs text-slate-500 mt-1">
@@ -170,7 +170,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({
                     </div>
                     <button 
                       onClick={() => confirmDeleteSchool(school.id)}
-                      className="ml-4 flex-shrink-0 text-red-500 hover:text-red-700 hover:bg-red-50 w-10 h-10 flex items-center justify-center rounded-xl transition-colors"
+                      className="ml-4 flex-shrink-0 text-slate-400 hover:text-rose-600 hover:bg-rose-50 w-10 h-10 flex items-center justify-center rounded-xl transition-colors"
                       title="Excluir Escola"
                     >
                       <i className="fas fa-trash"></i>
@@ -191,19 +191,19 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({
         <div className="space-y-8">
           <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">
             <h3 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
-              <i className="fas fa-user-plus text-indigo-500"></i>
+              <i className="fas fa-user-plus text-slate-700"></i>
               Cadastrar Novo Gestor
             </h3>
 
             {adminError && (
-              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-600 font-bold flex items-center gap-2">
+              <div className="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-bold flex items-center gap-2">
                 <i className="fas fa-exclamation-circle"></i>
                 <span>{adminError}</span>
               </div>
             )}
             
             {schools.length === 0 ? (
-              <div className="bg-amber-50 text-amber-800 p-4 rounded-xl text-sm border border-amber-200">
+              <div className="bg-slate-100 text-slate-700 p-4 rounded-xl text-sm border border-slate-200">
                 <i className="fas fa-exclamation-triangle mr-2"></i>
                 Você precisa cadastrar pelo menos uma escola antes de adicionar gestores.
               </div>
@@ -214,7 +214,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({
                   <input 
                     required
                     placeholder="Ex: Maria Souza"
-                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
+                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none transition-all"
                     value={newAdmin.name}
                     onChange={e => setNewAdmin({...newAdmin, name: e.target.value})}
                   />
@@ -224,7 +224,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({
                   <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Escola</label>
                   <select 
                     required
-                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all appearance-none"
+                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none transition-all appearance-none"
                     value={newAdmin.schoolId}
                     onChange={e => setNewAdmin({...newAdmin, schoolId: e.target.value})}
                   >
@@ -240,7 +240,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({
                   <input 
                     required
                     placeholder="Ex: maria.admin"
-                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
+                    className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none transition-all"
                     value={newAdmin.login}
                     onChange={e => setNewAdmin({...newAdmin, login: e.target.value})}
                   />
@@ -253,7 +253,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({
                       required
                       type={showNewAdminPassword ? "text" : "password"}
                       placeholder="***"
-                      className="w-full px-4 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
+                      className="w-full px-4 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none transition-all"
                       value={newAdmin.password}
                       onChange={e => setNewAdmin({...newAdmin, password: e.target.value})}
                     />
@@ -261,15 +261,15 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({
                       type="button"
                       onClick={() => setShowNewAdminPassword(!showNewAdminPassword)}
                       tabIndex={-1}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-600 p-1.5 transition-colors focus:outline-none cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1.5 transition-colors focus:outline-none cursor-pointer"
                       title={showNewAdminPassword ? "Ocultar senha" : "Ver senha"}
                     >
-                      <i className={`fas ${showNewAdminPassword ? 'fa-eye-slash text-indigo-600' : 'fa-eye'}`}></i>
+                      <i className={`fas ${showNewAdminPassword ? 'fa-eye-slash text-slate-700' : 'fa-eye'}`}></i>
                     </button>
                   </div>
                 </div>
                 
-                <button className="md:col-span-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-200 transition-all active:scale-95 mt-2">
+                <button className="md:col-span-2 bg-slate-900 hover:bg-slate-800 text-white font-bold py-4 rounded-xl shadow-sm transition-all active:scale-95 mt-2">
                   Cadastrar Gestor
                 </button>
               </form>
@@ -286,14 +286,14 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({
               {admins.length > 0 ? (
                 admins.map(admin => (
                   editingAdmin?.id === admin.id ? (
-                    <div key={admin.id} className="md:col-span-2 p-5 bg-white rounded-2xl border-2 border-indigo-500 shadow-lg">
+                    <div key={admin.id} className="md:col-span-2 p-5 bg-white rounded-2xl border-2 border-slate-800 shadow-md">
                       <h4 className="font-bold text-slate-800 mb-4 text-sm uppercase tracking-wider">Editar Gestor</h4>
                       <form onSubmit={handleUpdateAdminSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-1">
                           <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Nome do Gestor</label>
                           <input 
                             required
-                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
+                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none transition-all"
                             value={editingAdmin.name}
                             onChange={e => setEditingAdmin({...editingAdmin, name: e.target.value})}
                           />
@@ -302,7 +302,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({
                           <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Escola</label>
                           <select 
                             required
-                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
+                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none transition-all"
                             value={editingAdmin.schoolId}
                             onChange={e => setEditingAdmin({...editingAdmin, schoolId: e.target.value})}
                           >
@@ -316,7 +316,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({
                           <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Login</label>
                           <input 
                             required
-                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
+                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none transition-all"
                             value={editingAdmin.login}
                             onChange={e => setEditingAdmin({...editingAdmin, login: e.target.value})}
                           />
@@ -327,7 +327,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({
                             <input 
                               type={showEditAdminPassword ? "text" : "password"}
                               placeholder="Deixe em branco para manter"
-                              className="w-full px-4 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
+                              className="w-full px-4 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none transition-all"
                               value={editingAdmin.password || ''}
                               onChange={e => setEditingAdmin({...editingAdmin, password: e.target.value})}
                             />
@@ -335,10 +335,10 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({
                               type="button"
                               onClick={() => setShowEditAdminPassword(!showEditAdminPassword)}
                               tabIndex={-1}
-                              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-600 p-1.5 transition-colors focus:outline-none cursor-pointer"
+                              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1.5 transition-colors focus:outline-none cursor-pointer"
                               title={showEditAdminPassword ? "Ocultar senha" : "Ver senha"}
                             >
-                              <i className={`fas ${showEditAdminPassword ? 'fa-eye-slash text-indigo-600' : 'fa-eye'}`}></i>
+                              <i className={`fas ${showEditAdminPassword ? 'fa-eye-slash text-slate-700' : 'fa-eye'}`}></i>
                             </button>
                           </div>
                         </div>
@@ -352,7 +352,7 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({
                           </button>
                           <button 
                             type="submit"
-                            className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md transition-all"
+                            className="px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl shadow-sm transition-all"
                           >
                             Salvar Alterações
                           </button>
@@ -360,10 +360,10 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({
                       </form>
                     </div>
                   ) : (
-                    <div key={admin.id} className="flex justify-between items-center p-5 bg-slate-50 rounded-2xl border border-slate-100 hover:bg-white hover:shadow-md hover:border-indigo-100 transition-all">
+                    <div key={admin.id} className="flex justify-between items-center p-5 bg-slate-50 rounded-2xl border border-slate-200/70 hover:bg-white hover:shadow-md hover:border-slate-300 transition-all">
                       <div className="overflow-hidden">
                         <p className="font-bold text-slate-800 truncate">{admin.name}</p>
-                        <p className="text-xs text-indigo-600 font-bold uppercase tracking-wider mt-1 truncate">
+                        <p className="text-xs text-slate-600 font-bold uppercase tracking-wider mt-1 truncate">
                           {getSchoolName(admin.schoolId)}
                         </p>
                         <p className="text-sm text-slate-500 font-mono mt-1 break-all">Login: {admin.login}</p>
@@ -371,14 +371,14 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({
                       <div className="flex">
                         <button 
                           onClick={() => setEditingAdmin(admin)}
-                          className="ml-2 flex-shrink-0 text-blue-500 hover:text-blue-700 hover:bg-blue-50 w-10 h-10 flex items-center justify-center rounded-xl transition-colors"
+                          className="ml-2 flex-shrink-0 text-slate-500 hover:text-slate-800 hover:bg-slate-100 w-10 h-10 flex items-center justify-center rounded-xl transition-colors"
                           title="Editar Gestor"
                         >
                           <i className="fas fa-edit"></i>
                         </button>
                         <button 
                           onClick={() => confirmDeleteAdmin(admin.id)}
-                          className="ml-2 flex-shrink-0 text-red-500 hover:text-red-700 hover:bg-red-50 w-10 h-10 flex items-center justify-center rounded-xl transition-colors"
+                          className="ml-2 flex-shrink-0 text-slate-400 hover:text-rose-600 hover:bg-rose-50 w-10 h-10 flex items-center justify-center rounded-xl transition-colors"
                           title="Excluir Gestor"
                         >
                           <i className="fas fa-trash"></i>

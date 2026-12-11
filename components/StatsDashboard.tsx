@@ -40,9 +40,9 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({ selections, meal
     return activeOptions.map(option => ({
       name: option.name,
       Participantes: todaySelections.filter(s => s.mealId === option.id).length,
-      color: selectedCategory === 'Gremio' ? '#4F46E5' : 
-             selectedCategory === 'Representante' ? '#F59E0B' : 
-             selectedCategory === 'Alimentação' ? '#10B981' : '#8B5CF6'
+      color: selectedCategory === 'Gremio' ? '#1E293B' : 
+             selectedCategory === 'Representante' ? '#3B526B' : 
+             selectedCategory === 'Alimentação' ? '#475569' : '#64748B'
     })).sort((a, b) => b.Participantes - a.Participantes);
   }, [activeOptions, todaySelections, selectedCategory]);
 
@@ -141,7 +141,7 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({ selections, meal
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Votos Apurados</p>
             <p className="text-3xl font-black">{total}</p>
           </div>
-          <p className="text-[9px] mt-1 text-indigo-300 font-bold uppercase tracking-wider">Na categoria atual</p>
+          <p className="text-[9px] mt-1 text-slate-300 font-bold uppercase tracking-wider">Na categoria atual</p>
         </div>
         
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
@@ -151,7 +151,7 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({ selections, meal
               {total > 0 && mostPopular ? mostPopular.name : '-'}
             </p>
           </div>
-          <p className="text-[9px] text-indigo-600 font-black uppercase tracking-wider mt-2">
+          <p className="text-[9px] text-slate-600 font-black uppercase tracking-wider mt-2">
             {total > 0 && mostPopular ? `${mostPopular.Participantes} votos` : 'Sem votos'}
           </p>
         </div>
@@ -160,10 +160,10 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({ selections, meal
       <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-bold text-slate-800 flex items-center gap-2 uppercase tracking-wider">
-            <i className="fas fa-chart-bar text-indigo-500"></i>
+            <i className="fas fa-chart-bar text-slate-600"></i>
             Apuração: {getCategoryLabel(selectedCategory)}
           </h3>
-          <span className="text-[9px] font-bold uppercase bg-green-50 text-green-700 px-2 py-0.5 rounded-md">LIVE</span>
+          <span className="text-[9px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md">LIVE</span>
         </div>
 
         {activeOptions.length > 0 ? (
@@ -213,21 +213,21 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({ selections, meal
             {historyByDay.map((day, index) => (
               <div key={index} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100 gap-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-slate-200 text-slate-700 flex items-center justify-center shrink-0">
                     <i className="far fa-calendar-alt text-sm"></i>
                   </div>
                   <span className="font-bold text-slate-700 text-sm">{day.date}</span>
                 </div>
                 
                 <div className="flex items-center gap-3 text-sm">
-                  <div className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-200/50 rounded-md">
-                    <i className="fas fa-users text-slate-400 text-xs"></i>
+                  <div className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-200/70 rounded-md">
+                    <i className="fas fa-users text-slate-500 text-xs"></i>
                     <span className="font-bold text-slate-700">{day.totalVotes} votos</span>
                   </div>
                   
-                  <div className="flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 rounded-md">
-                    <i className="fas fa-crown text-amber-500 text-xs"></i>
-                    <span className="font-bold text-amber-700 truncate max-w-[120px] sm:max-w-[150px]">{day.winner}</span>
+                  <div className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 border border-slate-200 rounded-md">
+                    <i className="fas fa-crown text-slate-600 text-xs"></i>
+                    <span className="font-bold text-slate-800 truncate max-w-[120px] sm:max-w-[150px]">{day.winner}</span>
                   </div>
                 </div>
               </div>

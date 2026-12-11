@@ -104,14 +104,14 @@ export const StudentPasswordModal: React.FC<StudentPasswordModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-indigo-700 via-indigo-600 to-purple-700 text-white p-6 relative shrink-0">
+        <div className="bg-slate-900 text-white p-6 relative shrink-0 border-b border-slate-800">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center text-xl font-black text-white shadow-inner">
+              <div className="w-11 h-11 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-xl font-black text-white shadow-inner">
                 <i className="fas fa-key"></i>
               </div>
               <div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-indigo-200 block">
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-300 block">
                   Segurança da Conta
                 </span>
                 <h3 className="text-xl font-black tracking-tight">Atualizar Senha</h3>
@@ -127,7 +127,7 @@ export const StudentPasswordModal: React.FC<StudentPasswordModalProps> = ({
               <i className="fas fa-times"></i>
             </button>
           </div>
-          <p className="text-indigo-100 text-xs mt-2 leading-relaxed">
+          <p className="text-slate-300 text-xs mt-2 leading-relaxed">
             Altere sua senha de acesso pessoal utilizada para entrar no portal e votar nas urnas.
           </p>
         </div>
@@ -142,7 +142,7 @@ export const StudentPasswordModal: React.FC<StudentPasswordModalProps> = ({
             </div>
             <div className="text-right">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Matrícula</span>
-              <span className="font-mono font-bold text-indigo-600">{student.matricula}</span>
+              <span className="font-mono font-bold text-slate-800">{student.matricula}</span>
             </div>
           </div>
 
@@ -175,13 +175,13 @@ export const StudentPasswordModal: React.FC<StudentPasswordModalProps> = ({
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Digite sua senha atual"
                   disabled={isSubmitting || successSaved}
-                  className="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none"
+                  className="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-slate-400 outline-none"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowCurrentPassword(prev => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-600 text-xs transition-colors p-1"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs transition-colors p-1"
                   title={showCurrentPassword ? 'Ocultar senha' : 'Ver senha'}
                 >
                   <i className={`fas ${showCurrentPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
@@ -202,13 +202,13 @@ export const StudentPasswordModal: React.FC<StudentPasswordModalProps> = ({
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Digite a nova senha (mínimo 3 dígitos)"
                 disabled={isSubmitting || successSaved}
-                className="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none"
+                className="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-slate-400 outline-none"
                 required
               />
               <button
                 type="button"
                 onClick={() => setShowNewPassword(prev => !prev)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-600 text-xs transition-colors p-1"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs transition-colors p-1"
                 title={showNewPassword ? 'Ocultar senha' : 'Ver senha'}
               >
                 <i className={`fas ${showNewPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
@@ -228,13 +228,13 @@ export const StudentPasswordModal: React.FC<StudentPasswordModalProps> = ({
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repita a nova senha"
                 disabled={isSubmitting || successSaved}
-                className="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none"
+                className="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-slate-400 outline-none"
                 required
               />
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(prev => !prev)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-600 text-xs transition-colors p-1"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs transition-colors p-1"
                 title={showConfirmPassword ? 'Ocultar senha' : 'Ver senha'}
               >
                 <i className={`fas ${showConfirmPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
@@ -254,7 +254,7 @@ export const StudentPasswordModal: React.FC<StudentPasswordModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting || successSaved}
-              className="flex-1 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-all shadow-md shadow-indigo-600/20 text-xs flex items-center justify-center gap-1.5 disabled:opacity-50"
+              className="flex-1 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl transition-all shadow-sm text-xs flex items-center justify-center gap-1.5 disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

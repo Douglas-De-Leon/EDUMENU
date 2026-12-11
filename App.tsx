@@ -27,6 +27,7 @@ import {
   getLastSyncTime 
 } from './utils/storageCache';
 import { handleFirestoreError, OperationType } from './utils/firestoreErrorHandler';
+import { sanitizeForFirestore } from './utils/firestoreSanitize';
 import { StudentVotingDashboard } from './components/StudentVotingDashboard';
 import { StudentProfileModal } from './components/StudentProfileModal';
 import { StudentPasswordModal } from './components/StudentPasswordModal';
@@ -199,7 +200,7 @@ const App: React.FC = () => {
 
       const liveSessions: VotingSession[] = [];
       sessionsSnap.forEach((d: any) => {
-        const s = d.data() as VotingSession;
+        const s = { id: d.id, ...d.data() } as VotingSession;
         // Descarta sessões antigas de mock se houver resquício
         if (!s.id.startsWith('session-gremio-') && !s.id.startsWith('session-rep-') && !s.id.startsWith('session-alim-') && !s.id.startsWith('session-outros-')) {
           liveSessions.push({
@@ -325,17 +326,17 @@ const App: React.FC = () => {
 
       const sessionsData: VotingSession[] = [];
       sessionsSnap.forEach((d: any) => {
-        const s = d.data() as VotingSession;
-        sessionsData.push({
-          ...s,
-          optionIds: Array.isArray(s.optionIds) ? Array.from(new Set(s.optionIds)) : []
-        });
+        const s = { id: d.id, ...d.data() } as VotingSession;
+        if (!s.id.startsWith('session-gremio-') && !s.id.startsWith('session-rep-') && !s.id.startsWith('session-alim-') && !s.id.startsWith('session-outros-')) {
+          sessionsData.push({
+            ...s,
+            optionIds: Array.isArray(s.optionIds) ? Array.from(new Set(s.optionIds)) : []
+          });
+        }
       });
-      if (sessionsData.length > 0) {
-        const uniqueSessions = dedupeByKey(sessionsData, 'id');
-        setVotingSessions(uniqueSessions);
-        setCachedData(CACHE_KEYS.SESSIONS, uniqueSessions);
-      }
+      const uniqueSessions = dedupeByKey(sessionsData, 'id');
+      setVotingSessions(uniqueSessions);
+      setCachedData(CACHE_KEYS.SESSIONS, uniqueSessions);
 
       const studentsData: Student[] = [];
       studentsSnap.forEach((d: any) => {
@@ -392,7 +393,7 @@ const App: React.FC = () => {
     const unsubSessions = onSnapshot(collection(db, 'voting_sessions'), (snap) => {
       const list: VotingSession[] = [];
       snap.forEach(d => {
-        const s = d.data() as VotingSession;
+        const s = { id: d.id, ...d.data() } as VotingSession;
         if (!s.id.startsWith('session-gremio-') && !s.id.startsWith('session-rep-') && !s.id.startsWith('session-alim-') && !s.id.startsWith('session-outros-')) {
           list.push({
             ...s,
@@ -628,9 +629,12 @@ const App: React.FC = () => {
   };
 
   const handleAddMeal = async (meal: MealOption) => {
-    const mealToSave = { ...meal, schoolId: currentSchoolId || meal.schoolId || '' };
+    const mealToSave = sanitizeForFirestore({
+      ...meal,
+      schoolId: currentSchoolId || meal.schoolId || ''
+    });
     try {
-      await setDoc(doc(db, 'meals', meal.id), mealToSave);
+      await setDoc(doc(db, 'meals', mealToSave.id), mealToSave);
       setMealOptions(prev => {
         const next = dedupeByKey([...prev.filter(m => m.id !== mealToSave.id), mealToSave], 'id');
         setCachedData(CACHE_KEYS.MEALS, next);
@@ -638,14 +642,18 @@ const App: React.FC = () => {
       });
       showToast('Opção cadastrada e salva no banco de dados!');
     } catch (error) {
+      showToast('Erro ao salvar opção no banco de dados.', 'error');
       handleFirestoreError(error, OperationType.CREATE, `meals/${meal.id}`);
     }
   };
 
   const handleUpdateMeal = async (meal: MealOption) => {
-    const mealToSave = { ...meal, schoolId: currentSchoolId || meal.schoolId || '' };
+    const mealToSave = sanitizeForFirestore({
+      ...meal,
+      schoolId: currentSchoolId || meal.schoolId || ''
+    });
     try {
-      await setDoc(doc(db, 'meals', meal.id), mealToSave);
+      await setDoc(doc(db, 'meals', mealToSave.id), mealToSave);
       setMealOptions(prev => {
         const next = dedupeByKey(prev.map(m => m.id === meal.id ? mealToSave : m), 'id');
         setCachedData(CACHE_KEYS.MEALS, next);
@@ -653,6 +661,7 @@ const App: React.FC = () => {
       });
       showToast('Opção atualizada no banco de dados!');
     } catch (error) {
+      showToast('Erro ao atualizar opção no banco de dados.', 'error');
       handleFirestoreError(error, OperationType.UPDATE, `meals/${meal.id}`);
     }
   };
@@ -667,84 +676,81 @@ const App: React.FC = () => {
       });
       showToast('Opção excluída do banco de dados!');
     } catch (error) {
+      showToast('Erro ao excluir opção no banco de dados.', 'error');
       handleFirestoreError(error, OperationType.DELETE, `meals/${id}`);
     }
   };
 
-  const handleAddVotingSession = async (session: VotingSession) => {
-    const sessionToSave = {
+  const handleAddVotingSession = async (session: VotingSession): Promise<boolean> => {
+    const sessionToSave = sanitizeForFirestore({
       ...session,
       optionIds: Array.isArray(session.optionIds) ? Array.from(new Set(session.optionIds)) : [],
       schoolId: currentSchoolId || session.schoolId || ''
-    };
+    });
+
+    // Atualiza imediatamente o estado local e o cache para resposta instantânea na lista
+    setVotingSessions(prev => {
+      const next = dedupeByKey([sessionToSave, ...prev.filter(s => s.id !== sessionToSave.id)], 'id');
+      setCachedData(CACHE_KEYS.SESSIONS, next);
+      return next;
+    });
+
     try {
-      await setDoc(doc(db, 'voting_sessions', session.id), sessionToSave);
-      setVotingSessions(prev => {
-        const next = dedupeByKey([sessionToSave, ...prev.filter(s => s.id !== sessionToSave.id)], 'id');
-        setCachedData(CACHE_KEYS.SESSIONS, next);
-        return next;
-      });
+      await setDoc(doc(db, 'voting_sessions', sessionToSave.id), sessionToSave);
       showToast('Votação criada e salva no banco de dados!');
+      return true;
     } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, `voting_sessions/${session.id}`);
-      setVotingSessions(prev => {
-        const next = dedupeByKey([sessionToSave, ...prev.filter(s => s.id !== sessionToSave.id)], 'id');
-        setCachedData(CACHE_KEYS.SESSIONS, next);
-        return next;
-      });
-      showToast('Votação criada e salva no banco de dados!');
+      console.error('Erro ao gravar votação no Firestore:', error);
+      showToast('Votação registrada localmente, mas houve falha ao sincronizar com o banco.', 'error');
+      return false;
     }
   };
 
   const handleUpdateVotingSession = async (session: VotingSession) => {
-    const sessionToSave = {
+    const sessionToSave = sanitizeForFirestore({
       ...session,
       optionIds: Array.isArray(session.optionIds) ? Array.from(new Set(session.optionIds)) : [],
       schoolId: currentSchoolId || session.schoolId || ''
-    };
+    });
+
+    setVotingSessions(prev => {
+      const next = dedupeByKey(prev.map(s => s.id === sessionToSave.id ? sessionToSave : s), 'id');
+      setCachedData(CACHE_KEYS.SESSIONS, next);
+      return next;
+    });
+
     try {
-      await setDoc(doc(db, 'voting_sessions', session.id), sessionToSave);
-      setVotingSessions(prev => {
-        const next = dedupeByKey(prev.map(s => s.id === session.id ? sessionToSave : s), 'id');
-        setCachedData(CACHE_KEYS.SESSIONS, next);
-        return next;
-      });
+      await setDoc(doc(db, 'voting_sessions', sessionToSave.id), sessionToSave);
       showToast('Votação atualizada no banco de dados!');
     } catch (error) {
-      handleFirestoreError(error, OperationType.UPDATE, `voting_sessions/${session.id}`);
-      setVotingSessions(prev => {
-        const next = dedupeByKey(prev.map(s => s.id === session.id ? sessionToSave : s), 'id');
-        setCachedData(CACHE_KEYS.SESSIONS, next);
-        return next;
-      });
-      showToast('Votação atualizada no banco de dados!');
+      console.error('Erro ao atualizar votação no Firestore:', error);
+      showToast('Erro ao atualizar votação no banco de dados.', 'error');
     }
   };
 
   const handleDeleteVotingSession = async (id: string) => {
+    setVotingSessions(prev => {
+      const next = prev.filter(s => s.id !== id);
+      setCachedData(CACHE_KEYS.SESSIONS, next);
+      return next;
+    });
+
     try {
       await deleteDoc(doc(db, 'voting_sessions', id));
-      setVotingSessions(prev => {
-        const next = prev.filter(s => s.id !== id);
-        setCachedData(CACHE_KEYS.SESSIONS, next);
-        return next;
-      });
       showToast('Votação excluída do banco de dados!');
     } catch (error) {
-      handleFirestoreError(error, OperationType.DELETE, `voting_sessions/${id}`);
-      setVotingSessions(prev => {
-        const next = prev.filter(s => s.id !== id);
-        setCachedData(CACHE_KEYS.SESSIONS, next);
-        return next;
-      });
-      showToast('Votação excluída do banco de dados!');
+      console.error('Erro ao excluir votação no Firestore:', error);
+      showToast('Erro ao excluir votação no banco de dados.', 'error');
     }
   };
 
   const handleAddStudent = async (student: Student) => {
-    const studentToSave = { ...student, schoolId: currentSchoolId || student.schoolId || '' };
+    const studentToSave = sanitizeForFirestore({
+      ...student,
+      schoolId: currentSchoolId || student.schoolId || ''
+    });
     try {
-      await setDoc(doc(db, 'students', student.matricula), studentToSave);
+      await setDoc(doc(db, 'students', studentToSave.matricula), studentToSave);
       setRegisteredStudents(prev => {
         const next = dedupeByKey([...prev.filter(s => s.matricula !== studentToSave.matricula), studentToSave], 'matricula');
         setCachedData(CACHE_KEYS.STUDENTS, next);
@@ -752,14 +758,18 @@ const App: React.FC = () => {
       });
       showToast('Aluno cadastrado e salvo no banco de dados!');
     } catch (error) {
+      showToast('Erro ao cadastrar aluno no banco de dados.', 'error');
       handleFirestoreError(error, OperationType.CREATE, `students/${student.matricula}`);
     }
   };
 
   const handleUpdateStudent = async (student: Student) => {
-    const studentToSave = { ...student, schoolId: currentSchoolId || student.schoolId || '' };
+    const studentToSave = sanitizeForFirestore({
+      ...student,
+      schoolId: currentSchoolId || student.schoolId || ''
+    });
     try {
-      await setDoc(doc(db, 'students', student.matricula), studentToSave);
+      await setDoc(doc(db, 'students', studentToSave.matricula), studentToSave);
       setRegisteredStudents(prev => {
         const next = prev.map(s => s.matricula === student.matricula ? studentToSave : s);
         setCachedData(CACHE_KEYS.STUDENTS, next);
@@ -771,6 +781,7 @@ const App: React.FC = () => {
       }
       showToast('Dados cadastrais atualizados com sucesso no banco de dados!');
     } catch (error) {
+      showToast('Erro ao atualizar dados do aluno.', 'error');
       handleFirestoreError(error, OperationType.UPDATE, `students/${student.matricula}`);
       throw error;
     }
@@ -786,20 +797,23 @@ const App: React.FC = () => {
       });
       showToast('Aluno excluído do banco de dados!');
     } catch (error) {
+      showToast('Erro ao excluir aluno.', 'error');
       handleFirestoreError(error, OperationType.DELETE, `students/${matricula}`);
     }
   };
 
   const handleAddSchool = async (school: School) => {
+    const cleanSchool = sanitizeForFirestore(school);
     try {
-      await setDoc(doc(db, 'schools', school.id), school);
+      await setDoc(doc(db, 'schools', cleanSchool.id), cleanSchool);
       setSchools(prev => {
-        const next = dedupeByKey([...prev.filter(s => s.id !== school.id), school], 'id');
+        const next = dedupeByKey([...prev.filter(s => s.id !== cleanSchool.id), cleanSchool], 'id');
         setCachedData(CACHE_KEYS.SCHOOLS, next);
         return next;
       });
       showToast('Escola cadastrada e salva no banco de dados!');
     } catch (error) {
+      showToast('Erro ao cadastrar escola.', 'error');
       handleFirestoreError(error, OperationType.CREATE, `schools/${school.id}`);
     }
   };
@@ -814,34 +828,39 @@ const App: React.FC = () => {
       });
       showToast('Escola excluída do banco de dados!');
     } catch (error) {
+      showToast('Erro ao excluir escola.', 'error');
       handleFirestoreError(error, OperationType.DELETE, `schools/${id}`);
     }
   };
 
   const handleAddAdmin = async (admin: AdminUser) => {
+    const cleanAdmin = sanitizeForFirestore(admin);
     try {
-      await setDoc(doc(db, 'admins', admin.id), admin);
+      await setDoc(doc(db, 'admins', cleanAdmin.id), cleanAdmin);
       setAdminUsers(prev => {
-        const next = dedupeByKey([...prev.filter(a => a.id !== admin.id), admin], 'id');
+        const next = dedupeByKey([...prev.filter(a => a.id !== cleanAdmin.id), cleanAdmin], 'id');
         setCachedData(CACHE_KEYS.ADMINS, next);
         return next;
       });
       showToast('Gestor cadastrado e salvo no banco de dados!');
     } catch (error) {
+      showToast('Erro ao cadastrar gestor.', 'error');
       handleFirestoreError(error, OperationType.CREATE, `admins/${admin.id}`);
     }
   };
 
   const handleUpdateAdmin = async (admin: AdminUser) => {
+    const cleanAdmin = sanitizeForFirestore(admin);
     try {
-      await setDoc(doc(db, 'admins', admin.id), admin);
+      await setDoc(doc(db, 'admins', cleanAdmin.id), cleanAdmin);
       setAdminUsers(prev => {
-        const next = prev.map(a => a.id === admin.id ? admin : a);
+        const next = prev.map(a => a.id === cleanAdmin.id ? cleanAdmin : a);
         setCachedData(CACHE_KEYS.ADMINS, next);
         return next;
       });
       showToast('Gestor atualizado no banco de dados!');
     } catch (error) {
+      showToast('Erro ao atualizar gestor.', 'error');
       handleFirestoreError(error, OperationType.UPDATE, `admins/${admin.id}`);
     }
   };
@@ -856,6 +875,7 @@ const App: React.FC = () => {
       });
       showToast('Gestor excluído do banco de dados!');
     } catch (error) {
+      showToast('Erro ao excluir gestor.', 'error');
       handleFirestoreError(error, OperationType.DELETE, `admins/${id}`);
     }
   };
@@ -887,7 +907,7 @@ const App: React.FC = () => {
       return;
     }
 
-    const newSelection: Selection = {
+    const newSelection = sanitizeForFirestore<Selection>({
       matricula: currentStudent.matricula,
       mealId: optionId,
       category: session.category,
@@ -897,7 +917,7 @@ const App: React.FC = () => {
       sala: currentStudent.sala || '1º Ano',
       turma: currentStudent.turma || 'A',
       schoolId: currentSchoolId || currentStudent.schoolId || ''
-    };
+    });
 
     try {
       const docId = `${newSelection.matricula}_${session.id}_${newSelection.timestamp.replace(/[:.]/g, '-')}`;
@@ -909,26 +929,22 @@ const App: React.FC = () => {
       });
       showToast('Voto confirmado e registrado no banco de dados com sucesso!');
     } catch (error) {
+      console.error('Erro ao registrar voto no Firestore:', error);
+      showToast('Erro ao registrar voto no banco de dados.', 'error');
       handleFirestoreError(error, OperationType.CREATE, 'selections');
-      setSelections(prev => {
-        const next = [...prev, newSelection];
-        setCachedData(CACHE_KEYS.STUDENT_VOTES(currentStudent.matricula), next);
-        return next;
-      });
-      showToast('Voto confirmado e registrado no banco de dados!');
     }
   };
 
   const handleSaveAttendance = async (date: string, presentMatriculas: string[]) => {
     const schoolId = currentSchoolId || 'escola-principal';
     const recordId = `${date}_${schoolId}`;
-    const newRecord: AttendanceRecord = {
+    const newRecord = sanitizeForFirestore<AttendanceRecord>({
       id: recordId,
       date,
       schoolId,
       presentMatriculas,
       updatedAt: new Date().toISOString()
-    };
+    });
 
     // 1. Atualização Otimista local imediata + Cache com 0 leituras
     setAttendanceRecords(prev => {
@@ -944,6 +960,7 @@ const App: React.FC = () => {
       showToast('Frequência escolar gravada no banco de dados!');
     } catch (err: any) {
       console.error("Erro ao persistir frequência no Firestore:", err);
+      showToast('Erro ao salvar frequência no banco de dados.', 'error');
       handleFirestoreError(err, OperationType.WRITE, `attendance/${recordId}`);
     }
   };
@@ -959,7 +976,7 @@ const App: React.FC = () => {
       return;
     }
 
-    const newSelection: Selection = {
+    const newSelection = sanitizeForFirestore<Selection>({
       matricula: currentStudent.matricula,
       mealId: selectedMealId,
       category: selectedCategory,
@@ -968,7 +985,7 @@ const App: React.FC = () => {
       sala: currentStudent.sala || '1º Ano',
       turma: currentStudent.turma || 'A',
       schoolId: currentSchoolId || currentStudent.schoolId || ''
-    };
+    });
 
     try {
       await setDoc(doc(db, 'selections', `${newSelection.matricula}_${selectedCategory}_${newSelection.timestamp.replace(/[:.]/g, '-')}`), newSelection);
@@ -979,6 +996,7 @@ const App: React.FC = () => {
       });
       setSelectedMealId(null);
     } catch (error) {
+      showToast('Erro ao registrar voto.', 'error');
       handleFirestoreError(error, OperationType.CREATE, 'selections');
     }
   };
@@ -1056,41 +1074,41 @@ const App: React.FC = () => {
     if (loginStep === 'landing') {
       return (
         <div className="min-h-screen flex flex-col bg-slate-50">
-          <header className="bg-slate-950 text-white shadow-md sticky top-0 z-50 border-b border-slate-800 w-full backdrop-blur-md bg-opacity-95">
+          <header className="bg-slate-900 text-white shadow-sm sticky top-0 z-50 border-b border-slate-800 w-full">
             <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-3.5 flex justify-between items-center gap-4">
               <div className="flex items-center space-x-2.5">
-                <div className="w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 flex items-center justify-center font-black text-sm shadow-sm shadow-emerald-500/20">
+                <div className="w-8 h-8 rounded-lg bg-slate-800 text-white border border-slate-700 flex items-center justify-center font-black text-sm">
                   <i className="fas fa-check-to-slot"></i>
                 </div>
                 <div>
                   <h1 className="text-base font-black tracking-tight leading-none text-white">EDUVOTAÇÃO</h1>
-                  <span className="text-[10px] text-emerald-400 font-semibold tracking-wide">Merenda & Gestão Inteligente</span>
+                  <span className="text-[10px] text-slate-400 font-semibold tracking-wide">Merenda & Gestão Escolar</span>
                 </div>
               </div>
 
               {/* Links de Navegação */}
               <nav className="hidden lg:flex items-center gap-6 text-xs font-semibold text-slate-300">
-                <a href="#beneficios" className="hover:text-emerald-400 transition-colors">Benefícios</a>
-                <a href="#demonstracao" className="hover:text-emerald-400 transition-colors">Demonstração Interativa</a>
-                <a href="#funcionalidades" className="hover:text-emerald-400 transition-colors">Funcionalidades</a>
-                <a href="#calculadora" className="hover:text-emerald-400 transition-colors">Calculadora PNAE</a>
-                <a href="#faq" className="hover:text-emerald-400 transition-colors">FAQ</a>
+                <a href="#beneficios" className="hover:text-white transition-colors">Benefícios</a>
+                <a href="#demonstracao" className="hover:text-white transition-colors">Demonstração</a>
+                <a href="#funcionalidades" className="hover:text-white transition-colors">Funcionalidades</a>
+                <a href="#calculadora" className="hover:text-white transition-colors">Calculadora PNAE</a>
+                <a href="#faq" className="hover:text-white transition-colors">FAQ</a>
               </nav>
 
               <div className="flex items-center gap-2 sm:gap-2.5">
                 <button
                   type="button"
                   onClick={() => handleRoleSelect('student')}
-                  className="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-indigo-900/70 hover:bg-indigo-800 text-indigo-200 border border-indigo-700/60 transition-all text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                 >
-                  <i className="fas fa-user-graduate text-indigo-400 text-xs"></i>
+                  <i className="fas fa-user-graduate text-slate-400 text-xs"></i>
                   <span className="hidden sm:inline">Portal do Aluno</span>
                   <span className="sm:hidden">Aluno</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setLoginStep('role_selection')}
-                  className="px-3.5 py-1.5 sm:px-4 sm:py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs transition-colors shadow-sm flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-1.5 sm:px-4 sm:py-2 bg-white hover:bg-slate-100 text-slate-900 font-bold rounded-xl text-xs transition-colors shadow-sm flex items-center gap-1.5 cursor-pointer"
                 >
                   <span>Entrar no Sistema</span>
                   <i className="fas fa-arrow-right text-[10px]"></i>
@@ -1110,7 +1128,7 @@ const App: React.FC = () => {
 
     return (
       <Layout>
-        <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-12 animate-fadeIn py-20">
+        <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-12 animate-fadeIn py-16">
           <div className="text-center space-y-4">
             <h2 className="text-4xl font-extrabold text-slate-900 tracking-tight sm:text-5xl">Bem-vindo ao EDUVOTAÇÃO</h2>
             <p className="text-slate-500 text-lg max-w-2xl mx-auto">
@@ -1119,10 +1137,10 @@ const App: React.FC = () => {
           </div>
 
           {error && error.includes('Firebase') && (
-            <div className="max-w-2xl mx-auto mb-8 bg-red-100 border border-red-300 text-red-800 px-6 py-4 rounded-2xl shadow-sm flex items-start gap-4">
-               <i className="fas fa-exclamation-triangle mt-1 text-red-600 text-2xl"></i>
+            <div className="max-w-2xl mx-auto mb-8 bg-rose-50 border border-rose-200 text-rose-800 px-6 py-4 rounded-2xl shadow-sm flex items-start gap-4">
+               <i className="fas fa-exclamation-triangle mt-1 text-rose-600 text-2xl"></i>
                <div>
-                  <h4 className="font-bold text-red-900 text-lg">Erro de Banco de Dados</h4>
+                  <h4 className="font-bold text-rose-900 text-lg">Erro de Banco de Dados</h4>
                   <p className="text-sm mt-1 leading-relaxed">{error}</p>
                </div>
             </div>
@@ -1133,26 +1151,26 @@ const App: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl px-4">
               <button 
                 onClick={() => handleRoleSelect('student')}
-                className="group relative bg-white p-8 rounded-3xl shadow-sm hover:shadow-xl border border-slate-200 hover:border-indigo-200 transition-all duration-300 text-left flex flex-col items-center justify-center gap-6 h-64"
+                className="group relative bg-white p-8 rounded-3xl shadow-sm hover:shadow-md border border-slate-200 hover:border-slate-400 transition-all duration-300 text-left flex flex-col items-center justify-center gap-6 h-64 cursor-pointer"
               >
-                <div className="w-20 h-20 bg-indigo-50 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                  <i className="fas fa-user-graduate text-4xl text-indigo-600"></i>
+                <div className="w-20 h-20 bg-slate-100 rounded-2xl flex items-center justify-center group-hover:scale-105 transition-transform duration-300 border border-slate-200">
+                  <i className="fas fa-user-graduate text-4xl text-slate-700"></i>
                 </div>
                 <div className="text-center space-y-2">
-                  <h3 className="text-2xl font-bold text-slate-800 group-hover:text-indigo-600 transition-colors">Sou Aluno</h3>
+                  <h3 className="text-2xl font-bold text-slate-900 transition-colors">Sou Aluno</h3>
                   <p className="text-slate-500 text-sm">Acesse o portal para exercer sua cidadania e votar nas opções vigentes.</p>
                 </div>
               </button>
 
               <button 
                 onClick={() => handleRoleSelect('admin')}
-                className="group relative bg-white p-8 rounded-3xl shadow-sm hover:shadow-xl border border-slate-200 hover:border-amber-200 transition-all duration-300 text-left flex flex-col items-center justify-center gap-6 h-64"
+                className="group relative bg-white p-8 rounded-3xl shadow-sm hover:shadow-md border border-slate-200 hover:border-slate-400 transition-all duration-300 text-left flex flex-col items-center justify-center gap-6 h-64 cursor-pointer"
               >
-                <div className="w-20 h-20 bg-amber-50 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                  <i className="fas fa-user-shield text-4xl text-amber-600"></i>
+                <div className="w-20 h-20 bg-slate-100 rounded-2xl flex items-center justify-center group-hover:scale-105 transition-transform duration-300 border border-slate-200">
+                  <i className="fas fa-user-shield text-4xl text-slate-700"></i>
                 </div>
                 <div className="text-center space-y-2">
-                  <h3 className="text-2xl font-bold text-slate-800 group-hover:text-amber-600 transition-colors">Sou Gestão</h3>
+                  <h3 className="text-2xl font-bold text-slate-900 transition-colors">Sou Gestão</h3>
                   <p className="text-slate-500 text-sm">Gere enquetes, revise os resultados e administre os eleitores.</p>
                 </div>
               </button>
@@ -1166,20 +1184,20 @@ const App: React.FC = () => {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition-colors shadow-sm cursor-pointer"
                 title="Clique para testar a comunicação e medir a latência do Firestore"
               >
-                <span className={`w-2.5 h-2.5 rounded-full ${isTestingDb ? 'bg-amber-500 animate-ping' : dbLatency ? 'bg-emerald-500' : 'bg-slate-400'}`}></span>
+                <span className={`w-2.5 h-2.5 rounded-full ${isTestingDb ? 'bg-slate-400 animate-ping' : dbLatency ? 'bg-emerald-600' : 'bg-slate-400'}`}></span>
                 <span>{isTestingDb ? 'Testando conexão com o banco...' : dbLatency ? `Banco de Dados Online (${dbLatency}ms)` : 'Testar Conexão com Banco de Dados'}</span>
                 <i className={`fas fa-sync-alt text-xs ${isTestingDb ? 'fa-spin' : ''}`}></i>
               </button>
             </div>
           </>
           ) : (
-            <div className="bg-white p-8 rounded-3xl shadow-2xl shadow-indigo-100 border border-slate-100 w-full max-w-md animate-fadeIn">
+            <div className="bg-white p-8 rounded-3xl shadow-lg border border-slate-200 w-full max-w-md animate-fadeIn">
               <form onSubmit={handleLoginSubmit} className="space-y-6">
                 <div className="space-y-2 text-center">
-                  <div className="w-16 h-16 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <i className={`fas ${loginStep === 'student_login' ? 'fa-user-graduate' : 'fa-user-shield'} text-2xl text-indigo-600`}></i>
+                  <div className="w-16 h-16 bg-slate-100 border border-slate-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i className={`fas ${loginStep === 'student_login' ? 'fa-user-graduate' : 'fa-user-shield'} text-2xl text-slate-700`}></i>
                   </div>
-                  <h3 className="text-2xl font-bold text-slate-800">
+                  <h3 className="text-2xl font-bold text-slate-900">
                     {loginStep === 'student_login' ? 'Login do Aluno' : 'Login da Gestão'}
                   </h3>
                 </div>
@@ -1196,7 +1214,7 @@ const App: React.FC = () => {
                         required
                         disabled={isLoggingIn}
                         placeholder={loginStep === 'student_login' ? 'Ex: 2023001' : 'Seu login'}
-                        className="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all text-lg font-medium disabled:opacity-60"
+                        className="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-slate-400 focus:border-slate-500 outline-none transition-all text-lg font-medium disabled:opacity-60"
                         value={loginId}
                         onChange={(e) => setLoginId(e.target.value)}
                       />
@@ -1212,7 +1230,7 @@ const App: React.FC = () => {
                         required
                         disabled={isLoggingIn}
                         placeholder="***"
-                        className="w-full pl-12 pr-12 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all text-lg font-medium disabled:opacity-60"
+                        className="w-full pl-12 pr-12 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-slate-400 focus:border-slate-500 outline-none transition-all text-lg font-medium disabled:opacity-60"
                         value={loginPassword}
                         onChange={(e) => setLoginPassword(e.target.value)}
                       />
@@ -1220,18 +1238,18 @@ const App: React.FC = () => {
                         type="button"
                         onClick={() => setShowLoginPassword(!showLoginPassword)}
                         tabIndex={-1}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-600 p-2 rounded-lg transition-colors focus:outline-none cursor-pointer"
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-2 rounded-lg transition-colors focus:outline-none cursor-pointer"
                         title={showLoginPassword ? "Ocultar senha" : "Ver senha"}
                         aria-label={showLoginPassword ? "Ocultar senha" : "Ver senha"}
                       >
-                        <i className={`fas ${showLoginPassword ? 'fa-eye-slash text-indigo-600' : 'fa-eye'} text-lg`}></i>
+                        <i className={`fas ${showLoginPassword ? 'fa-eye-slash text-slate-700' : 'fa-eye'} text-lg`}></i>
                       </button>
                     </div>
                   </div>
                 </div>
 
                 {error && (
-                  <div className="text-red-600 text-sm bg-red-50 p-4 rounded-xl border border-red-100 flex items-start gap-3 animate-shake">
+                  <div className="text-rose-700 text-sm bg-rose-50 p-4 rounded-xl border border-rose-200 flex items-start gap-3 animate-shake">
                     <i className="fas fa-exclamation-triangle mt-1"></i>
                     <span>{error}</span>
                   </div>
@@ -1241,7 +1259,7 @@ const App: React.FC = () => {
                   <button 
                     type="submit"
                     disabled={isLoggingIn}
-                    className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-bold py-4 px-6 rounded-2xl shadow-lg shadow-indigo-200 transition-all active:scale-95 text-lg flex items-center justify-center gap-3"
+                    className="w-full bg-slate-900 hover:bg-slate-800 disabled:bg-slate-400 text-white font-bold py-4 px-6 rounded-2xl shadow-sm transition-all active:scale-95 text-lg flex items-center justify-center gap-3 cursor-pointer"
                   >
                     {isLoggingIn ? (
                       <>
@@ -1259,7 +1277,7 @@ const App: React.FC = () => {
                       setLoginStep('role_selection');
                       setShowLoginPassword(false);
                     }}
-                    className="w-full bg-slate-50 hover:bg-slate-100 text-slate-600 font-bold py-4 px-6 rounded-2xl transition-all text-sm disabled:opacity-50"
+                    className="w-full bg-slate-50 hover:bg-slate-100 text-slate-600 font-bold py-4 px-6 rounded-2xl transition-all text-sm disabled:opacity-50 border border-slate-200 cursor-pointer"
                   >
                     Voltar
                   </button>
@@ -1275,7 +1293,7 @@ const App: React.FC = () => {
                   className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100 transition-colors shadow-2xs cursor-pointer"
                   title="Clique para medir a velocidade de resposta do Firestore agora"
                 >
-                  <span className={`w-2 h-2 rounded-full ${isTestingDb ? 'bg-amber-500 animate-ping' : dbLatency ? 'bg-emerald-500' : 'bg-slate-400'}`}></span>
+                  <span className={`w-2 h-2 rounded-full ${isTestingDb ? 'bg-slate-400 animate-ping' : dbLatency ? 'bg-emerald-600' : 'bg-slate-400'}`}></span>
                   <span>{isTestingDb ? 'Testando conexão...' : dbLatency ? `Banco Firestore: ${dbLatency}ms (Online)` : 'Testar Conexão com Banco'}</span>
                   <i className={`fas fa-sync-alt text-[10px] ${isTestingDb ? 'fa-spin' : ''}`}></i>
                 </button>
@@ -1296,15 +1314,15 @@ const App: React.FC = () => {
         {/* Header with Role Info and Logout */}
         <div className="w-full flex flex-col sm:flex-row justify-between items-center bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 gap-4 min-w-0">
           <div className="flex items-center gap-3 w-full sm:w-auto">
-             <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${userRole === 'student' ? 'bg-indigo-100 text-indigo-600' : userRole === 'master' ? 'bg-purple-100 text-purple-600' : 'bg-amber-100 text-amber-600'}`}>
+             <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-slate-100 text-slate-700 border border-slate-200">
                 <i className={`fas ${userRole === 'student' ? 'fa-user-graduate' : userRole === 'master' ? 'fa-crown' : 'fa-user-shield'}`}></i>
              </div>
              <div>
                 <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Perfil de Acesso</p>
                 <div className="flex items-center gap-2">
-                  <p className="font-bold text-slate-800">{userRole === 'student' ? 'Portal do Aluno' : userRole === 'master' ? 'Usuário Master' : 'Gestão Administrativa'}</p>
+                  <p className="font-bold text-slate-900">{userRole === 'student' ? 'Portal do Aluno' : userRole === 'master' ? 'Usuário Master' : 'Gestão Administrativa'}</p>
                   {currentSchoolId && (
-                    <span className="text-[10px] font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                    <span className="text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded-full uppercase tracking-wider">
                       {schools.find(s => s.id === currentSchoolId)?.name || 'Escola'}
                     </span>
                   )}
@@ -1317,29 +1335,29 @@ const App: React.FC = () => {
               <button 
                 type="button" 
                 onClick={() => setShowStudentProfileModal(true)} 
-                className="text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
+                className="text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
                 title="Atualizar dados do responsável e seu e-mail"
               >
-                <i className="fas fa-address-book text-indigo-600"></i>
+                <i className="fas fa-address-book text-slate-600"></i>
                 <span>Atualizar Contatos</span>
               </button>
 
               <button 
                 type="button" 
                 onClick={() => setShowStudentPasswordModal(true)} 
-                className="text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
+                className="text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
                 title="Atualizar sua senha de acesso"
               >
-                <i className="fas fa-key text-indigo-600"></i>
+                <i className="fas fa-key text-slate-600"></i>
                 <span>Atualizar Senha</span>
               </button>
             </div>
           )}
 
           {userRole === 'admin' && (
-            <div className="flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto overflow-x-auto">
-               <button onClick={() => setView('admin')} className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all whitespace-nowrap ${view === 'admin' ? 'bg-white shadow-sm text-slate-800' : 'text-slate-500 hover:text-slate-700'}`}>Votações & Apuração</button>
-               <button onClick={() => setView('users')} className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all whitespace-nowrap ${view === 'users' ? 'bg-white shadow-sm text-slate-800' : 'text-slate-500 hover:text-slate-700'}`}>Usuários</button>
+            <div className="flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto overflow-x-auto border border-slate-200">
+               <button onClick={() => setView('admin')} className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${view === 'admin' ? 'bg-slate-900 shadow-sm text-white' : 'text-slate-600 hover:text-slate-900'}`}>Votações & Apuração</button>
+               <button onClick={() => setView('users')} className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${view === 'users' ? 'bg-slate-900 shadow-sm text-white' : 'text-slate-600 hover:text-slate-900'}`}>Usuários</button>
             </div>
           )}
 

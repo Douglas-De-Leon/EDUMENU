@@ -18,21 +18,21 @@ export const Layout: React.FC<LayoutProps> = ({
 }) => {
   return (
     <div className="min-h-screen flex flex-col w-full">
-      <header className="bg-indigo-600 text-white shadow-lg sticky top-0 z-50 w-full">
+      <header className="bg-slate-900 text-white shadow-sm border-b border-slate-800 sticky top-0 z-50 w-full">
         <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-3 sm:py-4 flex justify-between items-center gap-3">
-          <div className="flex items-center space-x-2">
-            <i className="fas fa-ticket-alt text-2xl rotate-[-15deg] inline-block text-amber-300"></i>
+          <div className="flex items-center space-x-2.5">
+            <i className="fas fa-check-to-slot text-xl text-slate-300"></i>
             <span className="text-xl font-black tracking-tight">EDUVOTAÇÃO</span>
           </div>
 
           <div className="flex items-center gap-3">
             {isSyncing && (
-              <div className="flex items-center gap-2 bg-indigo-700/60 px-3 py-1.5 rounded-xl text-xs text-indigo-100">
-                <i className="fas fa-circle-notch animate-spin text-emerald-300"></i>
+              <div className="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-xl text-xs text-slate-200 border border-slate-700">
+                <i className="fas fa-circle-notch animate-spin text-slate-300"></i>
                 <span className="text-[11px] font-medium">Salvando no banco...</span>
               </div>
             )}
-            <div className="text-xs font-medium opacity-90 hidden lg:block text-indigo-100">
+            <div className="text-xs font-medium hidden lg:block text-slate-400">
               Portal de Votação Estudantil
             </div>
           </div>

@@ -1,19 +1,19 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { MealOption, VotingSession } from '../types';
-import { 
-  dbSaveCategory, 
-  dbDeleteCategory, 
-  dbClearAllCategories, 
-  dbFetchCategories 
+import {
+  dbSaveCategory,
+  dbDeleteCategory,
+  dbClearAllCategories,
+  dbFetchCategories
 } from '../services/databaseService';
 import { getSessionTimingStatus } from '../utils/votingStatus';
 
 interface VotingManagementProps {
   mealOptions: MealOption[];
   votingSessions: VotingSession[];
-  onAddVotingSession: (session: VotingSession) => void;
-  onUpdateVotingSession: (session: VotingSession) => void;
-  onDeleteVotingSession: (id: string) => void;
+  onAddVotingSession: (session: VotingSession) => Promise<boolean> | void;
+  onUpdateVotingSession: (session: VotingSession) => Promise<void> | void;
+  onDeleteVotingSession: (id: string) => Promise<void> | void;
   onNavigateToOptions?: () => void;
   onAddMeal?: (meal: MealOption) => void;
 }
@@ -24,16 +24,14 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
   onAddVotingSession,
   onUpdateVotingSession,
   onDeleteVotingSession,
-  onNavigateToOptions,
   onAddMeal
 }) => {
-  // Today formatted as YYYY-MM-DD
   const getTodayStr = () => {
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   };
 
-  // Dynamic user categories saved in localStorage and synced with Firestore
+  // Categorias dinâmicas salvas em localStorage e sincronizadas com o Firestore
   const [customCategories, setCustomCategories] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem('voting_categories');
@@ -50,7 +48,6 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
     return ['ALIMENTAÇÃO'];
   });
 
-  // Load categories from database Firestore on mount
   useEffect(() => {
     dbFetchCategories().then(dbCats => {
       const baseList = dbCats && dbCats.length > 0 ? dbCats : ['ALIMENTAÇÃO'];
@@ -67,7 +64,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
     }).catch(err => console.warn('Erro ao carregar categorias:', err));
   }, []);
 
-  // Extract all available categories dynamically with case-insensitive normalization
+  // Lista normalizada de categorias disponíveis
   const allAvailableCategories = useMemo(() => {
     const rawList = [...(customCategories.length > 0 ? customCategories : ['ALIMENTAÇÃO'])];
     votingSessions.forEach(s => s.category && rawList.push(s.category));
@@ -84,7 +81,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
     return Array.from(map.values());
   }, [customCategories, votingSessions, mealOptions]);
 
-  // Form State
+  // Estado do Formulário
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<string>(() => {
@@ -102,29 +99,31 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
   });
   const [isCreatingNewCategory, setIsCreatingNewCategory] = useState(false);
   const [customCategoryInput, setCustomCategoryInput] = useState('');
+  const [confirmClearCategories, setConfirmClearCategories] = useState(false);
   const [votingDate, setVotingDate] = useState<string>(getTodayStr);
   const [closingTime, setClosingTime] = useState<string>('17:00');
   const [selectedOptionIds, setSelectedOptionIds] = useState<string[]>([]);
   const [currentSelectedDropdownOption, setCurrentSelectedDropdownOption] = useState<string>('');
   const [formError, setFormError] = useState<string | null>(null);
+  const [formSuccess, setFormSuccess] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [sessionToDelete, setSessionToDelete] = useState<string | null>(null);
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [statusFilterTab, setStatusFilterTab] = useState<'all' | 'active_today' | 'upcoming' | 'finalized'>('all');
 
-  // Synchronize category selection if empty and categories become available
   useEffect(() => {
     if (!category && allAvailableCategories.length > 0) {
       setCategory(allAvailableCategories[0]);
     }
   }, [allAvailableCategories, category]);
 
-  // Inline Option Creation State (Permitir criar uma ou mais opções no mesmo cadastro!)
+  // Estado de criação de opção inline
   const [showAddOptionForm, setShowAddOptionForm] = useState(false);
   const [newOptionName, setNewOptionName] = useState('');
   const [newOptionDesc, setNewOptionDesc] = useState('');
   const [newOptionIdent, setNewOptionIdent] = useState('');
 
-  // Multi-day reuse modal state (Reutilizar em dias diferentes com a mesma regra de presença)
+  // Modal de reutilização em dias diferentes
   const [reuseModalSession, setReuseModalSession] = useState<VotingSession | null>(null);
   const [reuseTargetDate, setReuseTargetDate] = useState<string>(() => {
     const d = new Date();
@@ -134,7 +133,6 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
   const [reuseClosingTime, setReuseClosingTime] = useState<string>('17:00');
   const [reuseTitle, setReuseTitle] = useState('');
 
-  // Helper Labels & Colors
   const getCategoryLabel = (cat: string) => {
     if (!cat) return 'Sem categoria';
     switch (cat) {
@@ -146,47 +144,35 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
     }
   };
 
-  const getCategoryThemeColor = (cat: string) => {
-    switch (cat) {
-      case 'Gremio': return '#4F46E5';
-      case 'Representante': return '#F59E0B';
-      case 'Alimentação': return '#10B981';
-      case 'Outros': return '#8B5CF6';
-      default: return '#0284C7';
-    }
-  };
-
-  // Filter ONLY items registered and enabled for the selected category
+  // Opções habilitadas para a categoria selecionada (comparação case-insensitive)
   const enabledOptionsForCategory = useMemo(() => {
     if (!category) return [];
-    return mealOptions.filter(m => m.category === category && m.active !== false);
+    const targetKey = category.trim().toUpperCase();
+    return mealOptions.filter(m => m.category?.trim().toUpperCase() === targetKey && m.active !== false);
   }, [mealOptions, category]);
 
-  // Handle category change
   const handleCategoryChange = (newCat: string) => {
     setCategory(newCat);
     setIsCreatingNewCategory(false);
     setCurrentSelectedDropdownOption('');
+    const targetKey = newCat.trim().toUpperCase();
     const validIds = mealOptions
-      .filter(m => m.category === newCat && m.active !== false)
+      .filter(m => m.category?.trim().toUpperCase() === targetKey && m.active !== false)
       .map(m => m.id);
     setSelectedOptionIds(prev => prev.filter(id => validIds.includes(id)));
     setFormError(null);
   };
 
-  // Confirm custom category creation and save to database
   const handleApplyCustomCategory = async () => {
     const trimmed = customCategoryInput.trim();
     if (!trimmed) return;
 
-    // Save to Firestore Database
     try {
       await dbSaveCategory(trimmed);
     } catch (err) {
       console.warn('Aviso ao salvar categoria no banco:', err);
     }
 
-    // Save to Local State and LocalStorage
     const updated = Array.from(new Set([...customCategories, trimmed]));
     setCustomCategories(updated);
     try {
@@ -199,7 +185,6 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
     setFormError(null);
   };
 
-  // Delete a single category from database and state
   const handleDeleteCategory = async (catToDelete: string) => {
     if (!catToDelete) return;
     try {
@@ -208,21 +193,17 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
       console.warn('Aviso ao deletar categoria do banco:', err);
     }
 
-    const updated = customCategories.filter(c => c !== catToDelete);
+    const updated = customCategories.filter(c => c.trim().toUpperCase() !== catToDelete.trim().toUpperCase());
     setCustomCategories(updated);
     try {
       localStorage.setItem('voting_categories', JSON.stringify(updated));
     } catch (e) {}
 
-    const remaining = allAvailableCategories.filter(c => c !== catToDelete);
+    const remaining = allAvailableCategories.filter(c => c.trim().toUpperCase() !== catToDelete.trim().toUpperCase());
     setCategory(remaining.length > 0 ? remaining[0] : '');
   };
 
-  // Clear all categories from the database and storage
   const handleClearAllCategories = async () => {
-    if (!window.confirm('Deseja realmente limpar as categorias do banco de dados? Você poderá criar novas a qualquer momento.')) {
-      return;
-    }
     try {
       await dbClearAllCategories();
     } catch (err) {
@@ -236,10 +217,10 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
 
     setCategory('');
     setIsCreatingNewCategory(true);
+    setConfirmClearCategories(false);
     setFormError(null);
   };
 
-  // Add option from dropdown
   const handleAddOptionFromDropdown = (optionIdToAdd?: string) => {
     const idToAdd = optionIdToAdd || currentSelectedDropdownOption;
     if (!idToAdd) return;
@@ -250,28 +231,13 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
     setFormError(null);
   };
 
-  // Quick Select All
-  const handleSelectAllEnabled = () => {
-    const allIds = enabledOptionsForCategory.map(o => o.id);
-    setSelectedOptionIds(allIds);
-    setFormError(null);
-  };
-
-  // Remove option from selected list
   const handleRemoveOption = (idToRemove: string) => {
     setSelectedOptionIds(prev => prev.filter(id => id !== idToRemove));
   };
 
-  // Create & Add New Option right inside this form!
-  const handleCreateAndAttachOption = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newOptionName.trim()) {
-      setFormError('Informe o nome da nova opção.');
-      return;
-    }
-
+  const createOptionObject = (): MealOption => {
     const newId = 'opt_' + Date.now().toString() + '_' + Math.random().toString(36).substring(2, 7);
-    const newMeal: MealOption = {
+    return {
       id: newId,
       name: newOptionName.trim(),
       description: newOptionDesc.trim() || 'Opção cadastrada diretamente na votação',
@@ -279,15 +245,21 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
       calories: newOptionIdent.trim(),
       active: true
     };
+  };
 
+  const handleCreateAndAttachOption = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newOptionName.trim()) {
+      setFormError('Informe o nome da nova opção.');
+      return;
+    }
+
+    const newMeal = createOptionObject();
     if (onAddMeal) {
       onAddMeal(newMeal);
     }
 
-    // Attach to current selection
-    setSelectedOptionIds(prev => [...prev, newId]);
-
-    // Reset inline option form
+    setSelectedOptionIds(prev => [...prev, newMeal.id]);
     setNewOptionName('');
     setNewOptionDesc('');
     setNewOptionIdent('');
@@ -295,7 +267,6 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
     setFormError(null);
   };
 
-  // Quick date pickers
   const setQuickDate = (offsetDays: number) => {
     const d = new Date();
     d.setDate(d.getDate() + offsetDays);
@@ -303,73 +274,117 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
     setVotingDate(dateStr);
   };
 
-  // Submit new voting
-  const handleCreateVoting = (e: React.FormEvent) => {
+  // Criação e salvamento da votação
+  const handleCreateVoting = async (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
+    setFormSuccess(null);
+
+    const effectiveCategory = isCreatingNewCategory && customCategoryInput.trim()
+      ? customCategoryInput.trim()
+      : category.trim();
+
     if (!votingDate) {
       setFormError('Por favor, selecione uma data específica para a votação.');
       return;
     }
-    if (!category.trim()) {
+    if (!effectiveCategory) {
       setFormError('Por favor, selecione ou cadastre uma categoria usando o botão "Adicionar nova categoria".');
       return;
     }
-    if (selectedOptionIds.length === 0) {
-      setFormError('Selecione ou crie pelo menos uma opção para esta votação.');
+
+    // Se o usuário digitou uma opção no formulário inline aberto e clicou direto em criar votação, inclui automaticamente
+    let finalOptionIds = [...selectedOptionIds];
+    if (showAddOptionForm && newOptionName.trim()) {
+      const pendingMeal = createOptionObject();
+      if (onAddMeal) {
+        onAddMeal({ ...pendingMeal, category: effectiveCategory as any });
+      }
+      finalOptionIds.push(pendingMeal.id);
+      setNewOptionName('');
+      setNewOptionDesc('');
+      setNewOptionIdent('');
+      setShowAddOptionForm(false);
+    }
+
+    if (finalOptionIds.length === 0) {
+      setFormError('Selecione ou adicione pelo menos uma opção de voto na cédula (Etapa 4) antes de cadastrar a votação.');
       return;
     }
 
-    const defaultTitle = title.trim() || `Votação de ${getCategoryLabel(category)} - ${new Date(votingDate + 'T12:00:00').toLocaleDateString('pt-BR')}`;
+    if (isCreatingNewCategory && customCategoryInput.trim()) {
+      await handleApplyCustomCategory();
+    }
+
+    const defaultTitle = title.trim() || `Votação de ${getCategoryLabel(effectiveCategory)} - ${new Date(votingDate + 'T12:00:00').toLocaleDateString('pt-BR')}`;
+
+    const cleanDesc = description.trim();
+    const cleanClosing = closingTime.trim();
 
     const newSession: VotingSession = {
       id: 'session_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
       title: defaultTitle,
-      description: description.trim() || undefined,
-      category,
+      ...(cleanDesc ? { description: cleanDesc } : {}),
+      category: effectiveCategory,
       date: votingDate,
-      closingTime: closingTime.trim() || undefined,
-      optionIds: selectedOptionIds,
+      ...(cleanClosing ? { closingTime: cleanClosing } : {}),
+      optionIds: Array.from(new Set(finalOptionIds)),
       active: true,
       createdAt: new Date().toISOString()
     };
 
-    onAddVotingSession(newSession);
+    setIsSubmitting(true);
+    try {
+      await onAddVotingSession(newSession);
 
-    // Reset Form
-    setTitle('');
-    setDescription('');
-    setSelectedOptionIds([]);
-    setCurrentSelectedDropdownOption('');
-    setFormError(null);
+      // Garante que os filtros não escondam a votação recém-criada da lista ao lado
+      setFilterCategory('all');
+      setStatusFilterTab('all');
+
+      // Limpa o formulário após confirmar cadastro
+      setTitle('');
+      setDescription('');
+      setSelectedOptionIds([]);
+      setCurrentSelectedDropdownOption('');
+      setFormError(null);
+      setFormSuccess(`Votação "${defaultTitle}" cadastrada e exibida na lista.`);
+      setTimeout(() => setFormSuccess(null), 5000);
+    } catch (err: any) {
+      setFormError(err?.message || 'Não foi possível salvar a votação. Tente novamente.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  // Reutilizar / Medir em Novo Dia (Multi-Day Measurement)
-  const handleConfirmReuse = () => {
+  // Reutilizar / Medir em Novo Dia
+  const handleConfirmReuse = async () => {
     if (!reuseModalSession || !reuseTargetDate) return;
 
     const baseTitle = reuseTitle.trim() || reuseModalSession.title;
     const [y, m, d] = reuseTargetDate.split('-').map(Number);
     const targetDateBR = new Date(y, m - 1, d).toLocaleDateString('pt-BR');
+    const cleanClosing = reuseClosingTime.trim() || reuseModalSession.closingTime;
 
     const newReusedSession: VotingSession = {
       id: 'session_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
       title: `${baseTitle} (Medição ${targetDateBR})`,
-      description: reuseModalSession.description,
+      ...(reuseModalSession.description ? { description: reuseModalSession.description } : {}),
       category: reuseModalSession.category,
       date: reuseTargetDate,
-      closingTime: reuseClosingTime.trim() || reuseModalSession.closingTime || undefined,
+      ...(cleanClosing ? { closingTime: cleanClosing } : {}),
       optionIds: [...reuseModalSession.optionIds],
       active: true,
       parentSessionId: reuseModalSession.parentSessionId || reuseModalSession.id,
       createdAt: new Date().toISOString()
     };
 
-    onAddVotingSession(newReusedSession);
+    await onAddVotingSession(newReusedSession);
+    setFilterCategory('all');
+    setStatusFilterTab('all');
     setReuseModalSession(null);
     setReuseTitle('');
   };
 
-  // Toggle active status
   const handleToggleActive = (session: VotingSession) => {
     onUpdateVotingSession({
       ...session,
@@ -377,7 +392,6 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
     });
   };
 
-  // Status counts for filtering tabs
   const statusCounts = useMemo(() => {
     let activeToday = 0;
     let upcoming = 0;
@@ -398,11 +412,9 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
     };
   }, [votingSessions]);
 
-  // Filtered voting sessions list
   const filteredSessions = useMemo(() => {
     let list = [...votingSessions];
 
-    // Status filter tab
     if (statusFilterTab === 'active_today') {
       list = list.filter(s => {
         const t = getSessionTimingStatus(s);
@@ -423,14 +435,19 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
     if (filterCategory !== 'all') {
       list = list.filter(s => s.category?.trim().toUpperCase() === filterCategory.trim().toUpperCase());
     }
-    return list.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+    return list.sort((a, b) => {
+      const dateCmp = (b.date || '').localeCompare(a.date || '');
+      if (dateCmp !== 0) return dateCmp;
+      return (b.createdAt || '').localeCompare(a.createdAt || '');
+    });
   }, [votingSessions, statusFilterTab, filterCategory]);
 
   const formatDateDisplay = (dateStr: string) => {
     if (!dateStr) return 'Data não definida';
     const [year, month, day] = dateStr.split('-').map(Number);
     const dateObj = new Date(year, month - 1, day);
-    
+
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const target = new Date(dateObj);
@@ -448,15 +465,15 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
 
   return (
     <div className="space-y-8 animate-fadeIn">
-      {/* Delete Confirmation Modal */}
+      {/* Modal de Confirmação de Exclusão */}
       {sessionToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-100 space-y-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-200 space-y-6">
             <div className="text-center">
-              <div className="w-16 h-16 bg-red-50 text-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
+              <div className="w-16 h-16 bg-rose-50 text-rose-600 border border-rose-200 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
                 <i className="fas fa-trash-alt"></i>
               </div>
-              <h3 className="text-xl font-bold text-slate-800 mb-2">Excluir Votação?</h3>
+              <h3 className="text-xl font-bold text-slate-900 mb-2">Excluir Votação?</h3>
               <p className="text-slate-500 text-sm leading-relaxed">
                 Esta ação removerá esta sessão de votação agendada. Os votos já registrados no banco histórico permanecerão arquivados.
               </p>
@@ -465,7 +482,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
               <button
                 type="button"
                 onClick={() => setSessionToDelete(null)}
-                className="flex-1 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-colors text-sm"
+                className="flex-1 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-colors text-sm cursor-pointer"
               >
                 Voltar
               </button>
@@ -475,7 +492,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                   onDeleteVotingSession(sessionToDelete);
                   setSessionToDelete(null);
                 }}
-                className="flex-1 px-4 py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl transition-colors shadow-lg shadow-red-600/20 text-sm"
+                className="flex-1 px-4 py-3 bg-rose-700 hover:bg-rose-800 text-white font-bold rounded-xl transition-colors text-sm cursor-pointer"
               >
                 Excluir
               </button>
@@ -484,12 +501,12 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
         </div>
       )}
 
-      {/* Modal: Reutilizar Votação para Outro Dia (Multi-Day Measurement) */}
+      {/* Modal: Reutilizar Votação para Outro Dia */}
       {reuseModalSession && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-100 space-y-6 animate-scaleIn">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-200 space-y-6 animate-scaleIn">
             <div>
-              <div className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-2 border border-emerald-200">
+              <div className="inline-flex items-center gap-1.5 bg-slate-100 text-slate-700 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-2 border border-slate-200">
                 <i className="fas fa-redo-alt"></i> Mensuração em Dias Diferentes
               </div>
               <h3 className="text-xl font-black text-slate-900">
@@ -516,7 +533,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                     type="date"
                     value={reuseTargetDate}
                     onChange={e => setReuseTargetDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none font-mono"
+                    className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:ring-2 focus:ring-slate-400 outline-none font-mono"
                     required
                   />
                 </div>
@@ -528,7 +545,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                     type="time"
                     value={reuseClosingTime}
                     onChange={e => setReuseClosingTime(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none font-mono"
+                    className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:ring-2 focus:ring-slate-400 outline-none font-mono"
                   />
                 </div>
               </div>
@@ -542,7 +559,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                   placeholder={reuseModalSession.title}
                   value={reuseTitle}
                   onChange={e => setReuseTitle(e.target.value)}
-                  className="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none"
+                  className="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-slate-400 outline-none"
                 />
               </div>
             </div>
@@ -551,14 +568,14 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
               <button
                 type="button"
                 onClick={() => setReuseModalSession(null)}
-                className="flex-1 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-colors text-sm"
+                className="flex-1 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-colors text-sm cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="button"
                 onClick={handleConfirmReuse}
-                className="flex-1 px-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition-all shadow-lg shadow-emerald-600/20 text-sm flex items-center justify-center gap-2"
+                className="flex-1 px-4 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl transition-all text-sm flex items-center justify-center gap-2 cursor-pointer"
               >
                 <i className="fas fa-calendar-check"></i>
                 Agendar Medição
@@ -568,13 +585,13 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
         </div>
       )}
 
-      {/* Main Grid com Extensão Total da Tela: Esquerda = Formulário Único, Direita = Lista de Votações */}
+      {/* Grid Principal: Esquerda = Cadastro Unificado, Direita = Votações Cadastradas */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 w-full min-w-0">
-        
-        {/* FORM PANEL: Cadastro Unificado de Votação (Formulário Único) */}
+
+        {/* FORMULÁRIO: Cadastro Unificado de Votação */}
         <section className="xl:col-span-5 w-full min-w-0 bg-white p-5 sm:p-7 rounded-3xl border border-slate-200/90 shadow-sm space-y-6 h-fit">
           <div>
-            <div className="inline-flex items-center gap-2 text-xs font-black text-indigo-600 uppercase tracking-widest bg-indigo-50 px-3 py-1 rounded-full mb-2">
+            <div className="inline-flex items-center gap-2 text-xs font-black text-slate-700 uppercase tracking-widest bg-slate-100 px-3 py-1 rounded-full mb-2 border border-slate-200">
               <i className="fas fa-layer-group"></i> Cadastro Unificado
             </div>
             <h3 className="text-xl font-black text-slate-900 flex items-center gap-2">
@@ -586,36 +603,62 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
           </div>
 
           {formError && (
-            <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs flex items-start gap-2 animate-shake">
+            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs flex items-start gap-2 animate-shake">
               <i className="fas fa-exclamation-circle text-base mt-0.5 shrink-0"></i>
               <span>{formError}</span>
             </div>
           )}
 
+          {formSuccess && (
+            <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs flex items-start gap-2">
+              <i className="fas fa-check-circle text-base mt-0.5 shrink-0"></i>
+              <span>{formSuccess}</span>
+            </div>
+          )}
+
           <form onSubmit={handleCreateVoting} className="space-y-5">
-            
-            {/* 1. Category Selection & Creation */}
+
+            {/* 1. Seleção & Criação de Categoria */}
             <div className="space-y-1.5">
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-center gap-2 flex-wrap">
                 <label className="text-xs font-black text-slate-600 uppercase tracking-wider block">
                   1. Categoria da Votação
                 </label>
                 <div className="flex items-center gap-2">
-                  {allAvailableCategories.length > 0 && !isCreatingNewCategory && (
+                  {allAvailableCategories.length > 0 && !isCreatingNewCategory && !confirmClearCategories && (
                     <button
                       type="button"
-                      onClick={handleClearAllCategories}
-                      className="text-[10px] font-bold text-red-500 hover:text-red-700 transition-colors flex items-center gap-1"
+                      onClick={() => setConfirmClearCategories(true)}
+                      className="text-[10px] font-bold text-slate-500 hover:text-rose-700 transition-colors flex items-center gap-1 cursor-pointer"
                       title="Limpar categorias do banco de dados"
                     >
                       <i className="fas fa-trash-alt text-[9px]"></i>
                       Limpar Categorias
                     </button>
                   )}
+                  {confirmClearCategories && (
+                    <span className="inline-flex items-center gap-1.5 text-[10px] bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-lg">
+                      <span className="font-bold text-slate-700">Confirmar?</span>
+                      <button
+                        type="button"
+                        onClick={handleClearAllCategories}
+                        className="font-black text-rose-700 hover:underline cursor-pointer"
+                      >
+                        Sim
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmClearCategories(false)}
+                        className="font-bold text-slate-500 hover:underline cursor-pointer"
+                      >
+                        Não
+                      </button>
+                    </span>
+                  )}
                   <button
                     type="button"
                     onClick={() => setIsCreatingNewCategory(prev => !prev)}
-                    className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-indigo-50 transition-colors"
+                    className="text-xs font-bold text-slate-700 hover:text-slate-900 flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
                   >
                     <i className={`fas ${isCreatingNewCategory ? 'fa-times' : 'fa-plus'}`}></i>
                     <span>{isCreatingNewCategory ? 'Selecionar existente' : 'Adicionar nova categoria'}</span>
@@ -627,7 +670,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                 allAvailableCategories.length > 0 ? (
                   <div className="flex gap-2">
                     <select
-                      className="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-semibold text-slate-800"
+                      className="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-sm font-semibold text-slate-800"
                       value={category}
                       onChange={e => handleCategoryChange(e.target.value)}
                       required
@@ -643,19 +686,19 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                         type="button"
                         onClick={() => handleDeleteCategory(category)}
                         title={`Excluir categoria "${category}" do banco de dados`}
-                        className="px-3 py-2.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors border border-slate-200 shrink-0"
+                        className="px-3 py-2.5 text-slate-400 hover:text-rose-700 hover:bg-rose-50 rounded-xl transition-colors border border-slate-200 shrink-0 cursor-pointer"
                       >
                         <i className="fas fa-trash-alt text-xs"></i>
                       </button>
                     )}
                   </div>
                 ) : (
-                  <div className="p-3 bg-indigo-50/60 border border-indigo-200 rounded-xl text-xs text-indigo-900 flex items-center justify-between">
+                  <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 flex items-center justify-between">
                     <span>Nenhuma categoria cadastrada.</span>
                     <button
                       type="button"
                       onClick={() => setIsCreatingNewCategory(true)}
-                      className="font-bold text-indigo-700 hover:text-indigo-900 flex items-center gap-1 ml-2 shrink-0 bg-white px-2.5 py-1 rounded-lg border border-indigo-200 shadow-2xs"
+                      className="font-bold text-slate-800 hover:text-slate-950 flex items-center gap-1 ml-2 shrink-0 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs cursor-pointer"
                     >
                       <i className="fas fa-plus"></i>
                       <span>Adicionar nova categoria</span>
@@ -669,7 +712,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                     value={customCategoryInput}
                     onChange={e => setCustomCategoryInput(e.target.value)}
                     placeholder="Nome da nova categoria (Ex: Almoço Saudável, Projetos...)"
-                    className="flex-1 px-3.5 py-2.5 bg-white border border-indigo-300 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none shadow-xs"
+                    className="flex-1 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-slate-400 outline-none shadow-xs"
                     autoFocus
                     onKeyDown={e => {
                       if (e.key === 'Enter') {
@@ -682,7 +725,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                     type="button"
                     onClick={handleApplyCustomCategory}
                     disabled={!customCategoryInput.trim()}
-                    className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-bold rounded-xl text-xs transition-colors shrink-0 flex items-center gap-1.5"
+                    className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white font-bold rounded-xl text-xs transition-colors shrink-0 flex items-center gap-1.5 cursor-pointer"
                   >
                     <i className="fas fa-check"></i>
                     <span>Salvar</span>
@@ -691,20 +734,19 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
               )}
             </div>
 
-            {/* 2. Specific Date and Closing Time Picker */}
+            {/* 2. Data e Horário de Bloqueio */}
             <div className="space-y-3 p-3.5 bg-slate-50/80 rounded-2xl border border-slate-200">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {/* Data */}
                 <div className="space-y-1.5">
                   <div className="flex justify-between items-center">
                     <label className="text-xs font-black text-slate-700 uppercase tracking-wider block">
                       2. Data da Votação
                     </label>
-                    <span className="text-[10px] text-indigo-600 font-bold uppercase">Obrigatório</span>
+                    <span className="text-[10px] text-slate-500 font-bold uppercase">Obrigatório</span>
                   </div>
                   <input
                     type="date"
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-xs font-bold text-slate-800 font-mono shadow-2xs"
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-xs font-bold text-slate-800 font-mono shadow-2xs"
                     value={votingDate}
                     onChange={e => {
                       setVotingDate(e.target.value);
@@ -712,56 +754,53 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                     }}
                     required
                   />
-                  {/* Quick Date Shortcuts */}
                   <div className="flex gap-1.5 pt-0.5">
                     <button
                       type="button"
                       onClick={() => setQuickDate(0)}
-                      className="text-[10px] font-bold px-2 py-0.5 bg-white hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 rounded-md border border-slate-200 transition-colors"
+                      className="text-[10px] font-bold px-2 py-0.5 bg-white hover:bg-slate-100 text-slate-600 rounded-md border border-slate-200 transition-colors cursor-pointer"
                     >
                       Hoje
                     </button>
                     <button
                       type="button"
                       onClick={() => setQuickDate(1)}
-                      className="text-[10px] font-bold px-2 py-0.5 bg-white hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 rounded-md border border-slate-200 transition-colors"
+                      className="text-[10px] font-bold px-2 py-0.5 bg-white hover:bg-slate-100 text-slate-600 rounded-md border border-slate-200 transition-colors cursor-pointer"
                     >
                       Amanhã
                     </button>
                     <button
                       type="button"
                       onClick={() => setQuickDate(7)}
-                      className="text-[10px] font-bold px-2 py-0.5 bg-white hover:bg-indigo-50 hover:text-indigo-600 text-slate-600 rounded-md border border-slate-200 transition-colors"
+                      className="text-[10px] font-bold px-2 py-0.5 bg-white hover:bg-slate-100 text-slate-600 rounded-md border border-slate-200 transition-colors cursor-pointer"
                     >
                       Em 7 dias
                     </button>
                   </div>
                 </div>
 
-                {/* Horário de Bloqueio */}
                 <div className="space-y-1.5">
                   <div className="flex justify-between items-center">
                     <label className="text-xs font-black text-slate-700 uppercase tracking-wider block">
                       Horário de Bloqueio
                     </label>
-                    <span className="text-[10px] text-amber-600 font-bold uppercase">Automático</span>
+                    <span className="text-[10px] text-slate-500 font-bold uppercase">Automático</span>
                   </div>
                   <input
                     type="time"
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-xs font-bold text-slate-800 font-mono shadow-2xs"
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-xs font-bold text-slate-800 font-mono shadow-2xs"
                     value={closingTime}
                     onChange={e => setClosingTime(e.target.value)}
                     placeholder="17:00"
                   />
-                  {/* Quick Time Shortcuts */}
                   <div className="flex gap-1.5 pt-0.5">
                     {['12:00', '14:30', '17:00', '22:00'].map(t => (
                       <button
                         key={t}
                         type="button"
                         onClick={() => setClosingTime(t)}
-                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md border transition-colors ${
-                          closingTime === t ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-indigo-50'
+                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md border transition-colors cursor-pointer ${
+                          closingTime === t ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
                         }`}
                       >
                         {t}
@@ -771,32 +810,31 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                 </div>
               </div>
 
-              {/* Informative Rule Badge */}
-              <div className="p-2.5 bg-indigo-50/70 border border-indigo-150 rounded-xl flex items-start gap-2 text-[11px] text-indigo-900 leading-relaxed">
-                <i className="fas fa-clock text-indigo-600 text-xs mt-0.5 shrink-0"></i>
+              <div className="p-2.5 bg-white border border-slate-200 rounded-xl flex items-start gap-2 text-[11px] text-slate-700 leading-relaxed">
+                <i className="fas fa-clock text-slate-500 text-xs mt-0.5 shrink-0"></i>
                 <span>
                   <strong>Regra de Bloqueio:</strong> Ao atingir <strong>{closingTime || 'o fim do dia'}</strong> no dia <strong>{votingDate ? votingDate.split('-').reverse().join('/') : 'selecionado'}</strong>, a votação será bloqueada para os estudantes. Ao finalizar o dia, será automaticamente ocultada e arquivada na aba <strong>"Votações Finalizadas"</strong>.
                 </span>
               </div>
             </div>
 
-            {/* 3. Title */}
+            {/* 3. Título */}
             <div className="space-y-1.5">
               <label className="text-xs font-black text-slate-600 uppercase tracking-wider block">
                 3. Título da Votação
               </label>
               <input
                 type="text"
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm placeholder:text-slate-400 font-medium text-slate-800"
+                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-sm placeholder:text-slate-400 font-medium text-slate-800"
                 value={title}
                 onChange={e => setTitle(e.target.value)}
                 placeholder={category ? `Ex: Votação de ${getCategoryLabel(category)}` : 'Ex: Votação Escolar'}
               />
             </div>
 
-            {/* 4. UNIFIED OPTIONS: PICK EXISTING OR CREATE NEW RIGHT HERE! */}
+            {/* 4. Opções de Voto da Cédula */}
             <div className="pt-3 border-t border-slate-200/80 space-y-3">
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-center gap-2 flex-wrap">
                 <div>
                   <label className="text-xs font-black text-slate-700 uppercase tracking-wider block">
                     4. Opções de Voto da Cédula
@@ -809,22 +847,21 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowAddOptionForm(prev => !prev)}
-                  className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5"
+                  className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
                 >
                   <i className={`fas ${showAddOptionForm ? 'fa-minus' : 'fa-plus'}`}></i>
                   <span>{showAddOptionForm ? 'Fechar Cadastro' : 'Adicionar Opção na Cédula'}</span>
                 </button>
               </div>
 
-              {/* INLINE OPTION CREATOR: Criar nova opção no mesmo cadastro! */}
               {showAddOptionForm && (
-                <div className="p-4 bg-indigo-50/50 border border-indigo-200 rounded-2xl space-y-3 animate-fadeIn">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-black text-indigo-900 uppercase tracking-wider flex items-center gap-1.5">
-                      <i className="fas fa-plus-circle text-indigo-600"></i>
+                <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-3 animate-fadeIn">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                      <i className="fas fa-plus-circle text-slate-600"></i>
                       Nova Opção de Voto / Prato
                     </span>
-                    <span className="text-[10px] text-indigo-600 font-bold bg-white px-2 py-0.5 rounded-full border border-indigo-100">
+                    <span className="text-[10px] text-slate-600 font-bold bg-white px-2 py-0.5 rounded-full border border-slate-200">
                       Categoria: {getCategoryLabel(category)}
                     </span>
                   </div>
@@ -832,10 +869,10 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                   <div className="space-y-2">
                     <input
                       type="text"
-                      placeholder="Nome da Opção / Prato / Candidato (Ex: Feijoada Especial, Salada Completa...)"
+                      placeholder="Nome da Opção / Prato / Candidato (Ex: Carne Vermelha, Chapa 1...)"
                       value={newOptionName}
                       onChange={e => setNewOptionName(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none"
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-slate-400 outline-none"
                     />
 
                     <input
@@ -843,21 +880,21 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                       placeholder="Identificador / Calorias (Ex: 450 kcal, Nº 10)"
                       value={newOptionIdent}
                       onChange={e => setNewOptionIdent(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none"
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-slate-400 outline-none"
                     />
 
                     <textarea
                       placeholder="Descrição, ingredientes ou propostas..."
                       value={newOptionDesc}
                       onChange={e => setNewOptionDesc(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-indigo-500 outline-none h-16 placeholder:text-slate-400"
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:ring-2 focus:ring-slate-400 outline-none h-16 placeholder:text-slate-400"
                     />
 
                     <button
                       type="button"
                       onClick={handleCreateAndAttachOption}
                       disabled={!newOptionName.trim()}
-                      className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm"
+                      className="w-full py-2.5 bg-slate-800 hover:bg-slate-900 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
                     >
                       <i className="fas fa-check"></i>
                       Salvar e Incluir Nesta Votação
@@ -866,11 +903,10 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                 </div>
               )}
 
-              {/* Dropdown de opções existentes */}
               {enabledOptionsForCategory.length > 0 && (
                 <div className="flex gap-2">
                   <select
-                    className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-xs font-medium text-slate-800"
+                    className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-xs font-medium text-slate-800"
                     value={currentSelectedDropdownOption}
                     onChange={e => {
                       const val = e.target.value;
@@ -893,14 +929,14 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                     type="button"
                     onClick={() => handleAddOptionFromDropdown()}
                     disabled={!currentSelectedDropdownOption || selectedOptionIds.includes(currentSelectedDropdownOption)}
-                    className="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white rounded-xl text-xs font-bold transition-all shrink-0"
+                    className="px-3 py-2 bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer"
                   >
                     <i className="fas fa-plus"></i>
                   </button>
                 </div>
               )}
 
-              {/* Selected Options Chips */}
+              {/* Lista de opções selecionadas */}
               <div className="space-y-1.5">
                 <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-wider text-slate-400">
                   <span>Opções na Cédula ({selectedOptionIds.length}):</span>
@@ -908,7 +944,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                     <button
                       type="button"
                       onClick={() => setSelectedOptionIds([])}
-                      className="text-slate-400 hover:text-red-500"
+                      className="text-slate-400 hover:text-rose-600 cursor-pointer"
                     >
                       Limpar
                     </button>
@@ -926,7 +962,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                           className="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs"
                         >
                           <div className="flex items-center gap-2 overflow-hidden">
-                            <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: getCategoryThemeColor(opt.category) }}></span>
+                            <span className="w-2 h-2 rounded-full bg-slate-600 shrink-0"></span>
                             <div className="truncate">
                               <span className="font-bold text-slate-800 block truncate">{opt.name}</span>
                               {opt.calories && (
@@ -937,7 +973,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                           <button
                             type="button"
                             onClick={() => handleRemoveOption(opt.id)}
-                            className="text-slate-400 hover:text-red-500 p-1 transition-colors shrink-0"
+                            className="text-slate-400 hover:text-rose-600 p-1 transition-colors shrink-0 cursor-pointer"
                             title="Remover da cédula"
                           >
                             <i className="fas fa-times"></i>
@@ -954,41 +990,49 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
               </div>
             </div>
 
-            {/* 5. Description */}
+            {/* 5. Descrição */}
             <div className="space-y-1">
               <label className="text-xs font-black text-slate-600 uppercase tracking-wider block">
                 5. Descrição / Instruções aos Alunos (Opcional)
               </label>
               <textarea
-                className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-xs h-18 placeholder:text-slate-400"
+                className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-xs h-18 placeholder:text-slate-400"
                 value={description}
                 onChange={e => setDescription(e.target.value)}
                 placeholder="Ex: Refeição do dia com sobremesa inclusa..."
               />
             </div>
 
-            {/* Submit Button */}
+            {/* Botão de Envio */}
             <button
               type="submit"
-              disabled={selectedOptionIds.length === 0}
-              className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-indigo-600/20 transition-all active:scale-95 text-sm flex items-center justify-center gap-2"
+              disabled={isSubmitting}
+              className="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-bold py-3.5 rounded-xl shadow-sm transition-all active:scale-95 text-sm flex items-center justify-center gap-2 cursor-pointer"
             >
-              <i className="fas fa-check-circle"></i>
-              Criar e Agendar Votação
+              {isSubmitting ? (
+                <>
+                  <i className="fas fa-circle-notch fa-spin"></i>
+                  <span>Salvando Votação...</span>
+                </>
+              ) : (
+                <>
+                  <i className="fas fa-check-circle"></i>
+                  <span>Criar e Agendar Votação</span>
+                </>
+              )}
             </button>
           </form>
         </section>
 
-        {/* LIST PANEL: Votações Cadastradas & Reutilização para Medição em Dias Diferentes */}
+        {/* LISTA: Votações Cadastradas e Agendadas */}
         <section className="xl:col-span-7 w-full min-w-0 bg-white p-5 sm:p-7 rounded-3xl border border-slate-200/90 shadow-sm space-y-5">
           <div className="space-y-3.5">
-            {/* Header com Título e Contador de Sessões */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pb-2.5 border-b border-slate-100">
               <div className="min-w-0">
                 <h3 className="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2 flex-wrap">
-                  <i className="fas fa-calendar-check text-indigo-500"></i>
+                  <i className="fas fa-calendar-check text-slate-700"></i>
                   <span>Votações Cadastradas e Agendadas</span>
-                  <span className="bg-indigo-50 text-indigo-700 text-xs px-2.5 py-0.5 rounded-full font-mono font-bold">
+                  <span className="bg-slate-100 text-slate-700 border border-slate-200 text-xs px-2.5 py-0.5 rounded-full font-mono font-bold">
                     {filteredSessions.length} de {votingSessions.length}
                   </span>
                 </h3>
@@ -998,7 +1042,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
               </div>
             </div>
 
-            {/* Filtro de Categorias em Linha Própria com Extensão Total */}
+            {/* Filtro de Categorias */}
             <div className="w-full flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-50 rounded-2xl border border-slate-200">
               <span className="text-[11px] font-black text-slate-400 px-2 uppercase tracking-wider shrink-0 flex items-center gap-1">
                 <i className="fas fa-filter text-[10px]"></i>
@@ -1008,8 +1052,8 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                 type="button"
                 onClick={() => setFilterCategory('all')}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  filterCategory === 'all' 
-                    ? 'bg-indigo-600 text-white shadow-xs font-black' 
+                  filterCategory === 'all'
+                    ? 'bg-slate-900 text-white shadow-xs font-black'
                     : 'text-slate-600 hover:text-slate-800 hover:bg-slate-200/60'
                 }`}
               >
@@ -1024,14 +1068,14 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                     type="button"
                     onClick={() => setFilterCategory(isSelected ? 'all' : cat)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                      isSelected 
-                        ? 'bg-indigo-600 text-white shadow-xs font-black' 
+                      isSelected
+                        ? 'bg-slate-900 text-white shadow-xs font-black'
                         : 'text-slate-600 hover:text-slate-800 hover:bg-slate-200/60'
                     }`}
                   >
                     <span>{getCategoryLabel(cat)}</span>
                     <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                      isSelected ? 'bg-indigo-700 text-white font-bold' : 'bg-slate-200 text-slate-700'
+                      isSelected ? 'bg-slate-700 text-white font-bold' : 'bg-slate-200 text-slate-700'
                     }`}>
                       {count}
                     </span>
@@ -1040,19 +1084,19 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
               })}
             </div>
 
-            {/* STATUS FILTER TABS: Votações Ativas, Agendadas e VOTAÇÕES FINALIZADAS */}
+            {/* Abas de Status */}
             <div className="flex flex-wrap items-center gap-2 p-1.5 bg-slate-100/80 rounded-2xl border border-slate-200">
               <button
                 type="button"
                 onClick={() => setStatusFilterTab('all')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 ${
-                  statusFilterTab === 'all' 
-                    ? 'bg-white text-slate-800 shadow-sm' 
-                    : 'text-slate-500 hover:text-slate-800'
+                className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+                  statusFilterTab === 'all'
+                    ? 'bg-slate-900 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 <span>Todas as Votações</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200/80 font-mono">
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${statusFilterTab === 'all' ? 'bg-slate-700 text-white' : 'bg-slate-200/80 text-slate-700'}`}>
                   {statusCounts.all}
                 </span>
               </button>
@@ -1060,15 +1104,15 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
               <button
                 type="button"
                 onClick={() => setStatusFilterTab('active_today')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 ${
-                  statusFilterTab === 'active_today' 
-                    ? 'bg-emerald-600 text-white shadow-sm' 
-                    : 'text-slate-600 hover:text-emerald-700 hover:bg-emerald-50'
+                className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+                  statusFilterTab === 'active_today'
+                    ? 'bg-slate-900 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
                 }`}
               >
                 <i className="fas fa-play-circle text-[11px]"></i>
                 <span>Ativas / Hoje</span>
-                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${statusFilterTab === 'active_today' ? 'bg-emerald-700 text-white' : 'bg-emerald-100 text-emerald-800'}`}>
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${statusFilterTab === 'active_today' ? 'bg-slate-700 text-white' : 'bg-slate-200 text-slate-700'}`}>
                   {statusCounts.activeToday}
                 </span>
               </button>
@@ -1076,15 +1120,15 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
               <button
                 type="button"
                 onClick={() => setStatusFilterTab('upcoming')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 ${
-                  statusFilterTab === 'upcoming' 
-                    ? 'bg-blue-600 text-white shadow-sm' 
-                    : 'text-slate-600 hover:text-blue-700 hover:bg-blue-50'
+                className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+                  statusFilterTab === 'upcoming'
+                    ? 'bg-slate-900 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
                 }`}
               >
                 <i className="fas fa-calendar-alt text-[11px]"></i>
                 <span>Agendadas (Futuras)</span>
-                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${statusFilterTab === 'upcoming' ? 'bg-blue-700 text-white' : 'bg-blue-100 text-blue-800'}`}>
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono ${statusFilterTab === 'upcoming' ? 'bg-slate-700 text-white' : 'bg-slate-200 text-slate-700'}`}>
                   {statusCounts.upcoming}
                 </span>
               </button>
@@ -1092,10 +1136,10 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
               <button
                 type="button"
                 onClick={() => setStatusFilterTab('finalized')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 ${
-                  statusFilterTab === 'finalized' 
-                    ? 'bg-slate-800 text-white shadow-sm' 
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200'
+                className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+                  statusFilterTab === 'finalized'
+                    ? 'bg-slate-900 text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
                 }`}
               >
                 <i className="fas fa-flag-checkered text-[11px]"></i>
@@ -1107,7 +1151,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
             </div>
           </div>
 
-          {/* Votings Cards List */}
+          {/* Lista de Cartões das Votações */}
           <div className="space-y-4">
             {filteredSessions.length > 0 ? (
               filteredSessions.map(session => {
@@ -1120,60 +1164,50 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                     className={`w-full min-w-0 p-5 rounded-3xl border transition-all shadow-xs ${
                       timing.isFinalized
                         ? 'bg-slate-100/70 border-slate-300 opacity-90'
-                        : session.active 
-                          ? 'bg-slate-50/70 border-slate-200/90 hover:border-indigo-300' 
+                        : session.active
+                          ? 'bg-slate-50/70 border-slate-200/90 hover:border-slate-400'
                           : 'bg-slate-100/50 border-slate-200 opacity-75'
                     }`}
                   >
                     <div className="flex flex-col md:flex-row justify-between items-start gap-4 pb-3.5 border-b border-slate-200/70 w-full min-w-0">
                       <div className="space-y-1.5 flex-1 min-w-0 w-full">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span
-                            className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full text-white tracking-wide shrink-0"
-                            style={{ backgroundColor: getCategoryThemeColor(session.category) }}
-                          >
+                          <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-slate-800 text-white tracking-wide shrink-0">
                             {getCategoryLabel(session.category)}
                           </span>
-                          
-                          {/* Timing / Finalized Status Badge */}
+
                           {timing.isPastDay ? (
-                            <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-md bg-slate-200 text-slate-700 flex items-center gap-1 font-bold shrink-0">
+                            <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-md bg-slate-200 text-slate-700 flex items-center gap-1 shrink-0">
                               <i className="fas fa-flag-checkered"></i> Votação Finalizada (Dia Encerrado)
                             </span>
                           ) : timing.isTimeExpired ? (
-                            <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-200 flex items-center gap-1 font-bold shrink-0">
+                            <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1 shrink-0">
                               <i className="fas fa-lock"></i> Bloqueada no Horário ({session.closingTime})
                             </span>
                           ) : !session.active ? (
                             <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-slate-200 text-slate-600 shrink-0">
-                              ○ Suspensa
+                              Suspensa
                             </span>
                           ) : timing.isToday ? (
-                            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 flex items-center gap-1 shrink-0 font-bold">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-ping"></span>
+                            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 shrink-0">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                               Aberta para Voto {session.closingTime ? `(até ${session.closingTime})` : ''}
                             </span>
                           ) : (
-                            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 shrink-0">
-                              📅 Agendada
-                            </span>
-                          )}
-
-                          {timing.isToday && !timing.isFinalized && (
-                            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 animate-pulse shrink-0">
-                              ★ Votação do Dia
+                            <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 shrink-0">
+                              Agendada
                             </span>
                           )}
 
                           {session.closingTime && !timing.isPastDay && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200 font-mono shrink-0">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 font-mono shrink-0">
                               <i className="fas fa-clock text-[9px] mr-1"></i>
                               Bloqueio: {session.closingTime}
                             </span>
                           )}
 
                           {session.parentSessionId && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 shrink-0">
                               <i className="fas fa-link text-[9px] mr-1"></i> Medição Recorrente
                             </span>
                           )}
@@ -1189,12 +1223,11 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                         )}
                       </div>
 
-                      {/* Date & Time Badge */}
                       <div className="md:text-right shrink-0 bg-white p-3 rounded-2xl border border-slate-200/90 shadow-2xs min-w-[150px] self-stretch md:self-auto flex md:flex-col justify-between md:justify-center items-center md:items-end">
                         <div>
                           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Data & Bloqueio</span>
                           <span className="text-sm font-black text-slate-800 flex items-center md:justify-end gap-1.5 font-mono">
-                            <i className="far fa-calendar-alt text-indigo-500"></i>
+                            <i className="far fa-calendar-alt text-slate-500"></i>
                             {formatDateDisplay(session.date)}
                           </span>
                         </div>
@@ -1205,7 +1238,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                       </div>
                     </div>
 
-                    {/* Participating Options */}
+                    {/* Opções participantes */}
                     <div className="pt-3">
                       <div className="flex justify-between items-center mb-2">
                         <span className="text-[11px] font-black text-slate-500 uppercase tracking-wider">
@@ -1218,12 +1251,12 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                           <span
                             key={opt.id}
                             className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-xl border max-w-full break-words ${
-                              opt.active 
-                                ? 'bg-white text-slate-700 border-slate-200 shadow-2xs' 
+                              opt.active !== false
+                                ? 'bg-white text-slate-700 border-slate-200 shadow-2xs'
                                 : 'bg-slate-200/70 text-slate-500 border-slate-300'
                             }`}
                           >
-                            <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: getCategoryThemeColor(opt.category) }}></span>
+                            <span className="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
                             <span className="break-words">{opt.name}</span>
                             {opt.calories && (
                               <span className="text-[10px] text-slate-400 font-mono shrink-0">({opt.calories})</span>
@@ -1233,7 +1266,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                       </div>
                     </div>
 
-                    {/* Card Actions: Reutilizar para Outro Dia, Pausar, Excluir */}
+                    {/* Ações do Cartão */}
                     <div className="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-200/50">
                       <button
                         type="button"
@@ -1241,7 +1274,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                           setReuseModalSession(session);
                           setReuseTitle(session.title);
                         }}
-                        className="text-xs font-bold px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 flex items-center gap-1.5 transition-colors"
+                        className="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 flex items-center gap-1.5 transition-colors cursor-pointer"
                         title="Reutilizar esta votação com as mesmas opções para mensurar em outra data"
                       >
                         <i className="fas fa-redo-alt"></i>
@@ -1252,11 +1285,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                         <button
                           type="button"
                           onClick={() => handleToggleActive(session)}
-                          className={`text-xs font-bold px-3 py-1.5 rounded-xl border flex items-center gap-1.5 transition-colors ${
-                            session.active
-                              ? 'bg-amber-50 hover:bg-amber-100 border-amber-200 text-amber-700'
-                              : 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-700'
-                          }`}
+                          className="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
                           <i className={`fas ${session.active ? 'fa-pause' : 'fa-play'}`}></i>
                           {session.active ? 'Pausar Votação' : 'Ativar Votação'}
@@ -1265,7 +1294,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                         <button
                           type="button"
                           onClick={() => setSessionToDelete(session.id)}
-                          className="text-xs font-bold px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 flex items-center gap-1.5 transition-colors"
+                          className="text-xs font-bold px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
                           <i className="fas fa-trash"></i>
                           Excluir
@@ -1277,10 +1306,10 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
               })
             ) : (
               <div className="text-center py-16 px-4 border-2 border-dashed border-slate-200 rounded-3xl bg-slate-50/50">
-                <div className="w-16 h-16 bg-indigo-50 text-indigo-500 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                <div className="w-16 h-16 bg-slate-100 text-slate-500 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
                   <i className="fas fa-calendar-plus"></i>
                 </div>
-                <h4 className="text-base font-bold text-slate-700 mb-1">Nenhuma votação configurada</h4>
+                <h4 className="text-base font-bold text-slate-700 mb-1">Nenhuma votação encontrada</h4>
                 <p className="text-xs text-slate-400 max-w-sm mx-auto mb-4">
                   Use o formulário ao lado para cadastrar uma votação unificada, criar opções na hora e agendar as datas de medição.
                 </p>

@@ -17,6 +17,7 @@ import {
   AttendanceRecord, 
   Selection 
 } from '../types';
+import { sanitizeForFirestore } from '../utils/firestoreSanitize';
 
 /**
  * Serviço centralizado do banco de dados Firebase Firestore (edumenu-7310d).
@@ -26,8 +27,9 @@ import {
 
 // --- ESCOLAS (/schools) ---
 export async function dbSaveSchool(school: School): Promise<School> {
-  await setDoc(doc(db, 'schools', school.id), school);
-  return school;
+  const clean = sanitizeForFirestore(school);
+  await setDoc(doc(db, 'schools', clean.id), clean);
+  return clean;
 }
 
 export async function dbDeleteSchool(schoolId: string): Promise<void> {
@@ -36,8 +38,9 @@ export async function dbDeleteSchool(schoolId: string): Promise<void> {
 
 // --- ADMINISTRADORES E GESTORES (/admins) ---
 export async function dbSaveAdmin(admin: AdminUser): Promise<AdminUser> {
-  await setDoc(doc(db, 'admins', admin.id), admin);
-  return admin;
+  const clean = sanitizeForFirestore(admin);
+  await setDoc(doc(db, 'admins', clean.id), clean);
+  return clean;
 }
 
 export async function dbDeleteAdmin(adminId: string): Promise<void> {
@@ -46,8 +49,9 @@ export async function dbDeleteAdmin(adminId: string): Promise<void> {
 
 // --- ALUNOS E DISCENTES (/students) ---
 export async function dbSaveStudent(student: Student): Promise<Student> {
-  await setDoc(doc(db, 'students', student.matricula), student);
-  return student;
+  const clean = sanitizeForFirestore(student);
+  await setDoc(doc(db, 'students', clean.matricula), clean);
+  return clean;
 }
 
 export async function dbDeleteStudent(matricula: string): Promise<void> {
@@ -56,8 +60,9 @@ export async function dbDeleteStudent(matricula: string): Promise<void> {
 
 // --- OPÇÕES E CANDIDATOS (/meals) ---
 export async function dbSaveMealOption(option: MealOption): Promise<MealOption> {
-  await setDoc(doc(db, 'meals', option.id), option);
-  return option;
+  const clean = sanitizeForFirestore(option);
+  await setDoc(doc(db, 'meals', clean.id), clean);
+  return clean;
 }
 
 export async function dbDeleteMealOption(optionId: string): Promise<void> {
@@ -66,8 +71,9 @@ export async function dbDeleteMealOption(optionId: string): Promise<void> {
 
 // --- SESSÕES DE VOTAÇÃO (/voting_sessions) ---
 export async function dbSaveVotingSession(session: VotingSession): Promise<VotingSession> {
-  await setDoc(doc(db, 'voting_sessions', session.id), session);
-  return session;
+  const clean = sanitizeForFirestore(session);
+  await setDoc(doc(db, 'voting_sessions', clean.id), clean);
+  return clean;
 }
 
 export async function dbDeleteVotingSession(sessionId: string): Promise<void> {
@@ -76,15 +82,17 @@ export async function dbDeleteVotingSession(sessionId: string): Promise<void> {
 
 // --- FREQUÊNCIA ESCOLAR (/attendance) ---
 export async function dbSaveAttendance(record: AttendanceRecord): Promise<AttendanceRecord> {
-  await setDoc(doc(db, 'attendance', record.id), record);
-  return record;
+  const clean = sanitizeForFirestore(record);
+  await setDoc(doc(db, 'attendance', clean.id), clean);
+  return clean;
 }
 
 // --- VOTOS COMPUTADOS (/selections) ---
 export async function dbSaveSelection(selection: Selection): Promise<Selection> {
-  const docId = `${selection.matricula}_${selection.votingSessionId || selection.category}_${selection.timestamp.replace(/[:.]/g, '-')}`;
-  await setDoc(doc(db, 'selections', docId), selection);
-  return selection;
+  const clean = sanitizeForFirestore(selection);
+  const docId = `${clean.matricula}_${clean.votingSessionId || clean.category}_${clean.timestamp.replace(/[:.]/g, '-')}`;
+  await setDoc(doc(db, 'selections', docId), clean);
+  return clean;
 }
 
 // --- CATEGORIAS PERSONALIZADAS (/categories) ---
@@ -295,7 +303,7 @@ export async function dbSyncNutritionUpdate(schoolId?: string | null): Promise<{
   ];
 
   for (const meal of officialMeals) {
-    await setDoc(doc(db, 'meals', meal.id), meal);
+    await setDoc(doc(db, 'meals', meal.id), sanitizeForFirestore(meal));
   }
 
   // 3. Cadastra ou atualiza a Sessão de Votação da Merenda na Categoria Alimentação
@@ -309,11 +317,11 @@ export async function dbSyncNutritionUpdate(schoolId?: string | null): Promise<{
     closingTime: '11:30',
     optionIds: officialMeals.map(m => m.id),
     active: true,
-    schoolId: cleanSchoolId || undefined,
+    ...(cleanSchoolId ? { schoolId: cleanSchoolId } : {}),
     createdAt: now.toISOString()
   };
 
-  await setDoc(doc(db, 'voting_sessions', sessionId), sessionDoc);
+  await setDoc(doc(db, 'voting_sessions', sessionId), sanitizeForFirestore(sessionDoc));
 
   return {
     success: true,

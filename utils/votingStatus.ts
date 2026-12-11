@@ -45,8 +45,8 @@ export function getSessionTimingStatus(session: VotingSession, now: Date = new D
   const canVote = isToday && !isTimeExpired && session.active;
 
   let statusLabel = 'Ativa para Voto';
-  let badgeBg = 'bg-emerald-100 text-emerald-800';
-  let badgeText = 'text-emerald-800';
+  let badgeBg = 'bg-emerald-50 text-emerald-700';
+  let badgeText = 'text-emerald-700';
 
   if (!session.active) {
     statusLabel = 'Pausada';
@@ -58,18 +58,18 @@ export function getSessionTimingStatus(session: VotingSession, now: Date = new D
     badgeText = 'text-slate-700';
   } else if (isTimeExpired) {
     statusLabel = `Bloqueada (${session.closingTime})`;
-    badgeBg = 'bg-rose-100 text-rose-800';
-    badgeText = 'text-rose-800';
+    badgeBg = 'bg-rose-50 text-rose-700';
+    badgeText = 'text-rose-700';
   } else if (isFutureDay) {
     statusLabel = `Agendada (${sessionDate.split('-').reverse().join('/')})`;
-    badgeBg = 'bg-blue-100 text-blue-800';
-    badgeText = 'text-blue-800';
+    badgeBg = 'bg-slate-100 text-slate-700';
+    badgeText = 'text-slate-700';
   } else if (isToday) {
     statusLabel = session.closingTime 
       ? `Aberta até ${session.closingTime}` 
       : 'Aberta Hoje';
-    badgeBg = 'bg-emerald-100 text-emerald-800';
-    badgeText = 'text-emerald-800';
+    badgeBg = 'bg-emerald-50 text-emerald-700';
+    badgeText = 'text-emerald-700';
   }
 
   return {

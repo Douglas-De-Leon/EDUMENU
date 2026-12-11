@@ -56,8 +56,6 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
   
   // Do not crash the app entirely or spam alerts on background LIST operations
   if (operationType !== OperationType.LIST) {
-    const message = error instanceof Error ? error.message : String(error);
-    alert("Erro ao tentar acessar o banco de dados. Detalhes: " + message);
     throw new Error(JSON.stringify(errInfo));
   }
 }

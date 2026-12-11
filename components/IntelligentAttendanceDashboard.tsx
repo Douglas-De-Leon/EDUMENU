@@ -27,16 +27,16 @@ interface IntelligentAttendanceDashboardProps {
 }
 
 const SERIE_COLORS: Record<string, string> = {
-  '1º Ano': '#0EA5E9',
-  '2º Ano': '#10B981',
-  '3º Ano': '#6366F1'
+  '1º Ano': '#1E293B',
+  '2º Ano': '#475569',
+  '3º Ano': '#94A3B8'
 };
 
 const TURNO_COLORS: Record<string, string> = {
-  'Integral': '#8B5CF6',
-  'Manhã': '#0EA5E9',
-  'Tarde': '#F59E0B',
-  'Noite': '#64748B'
+  'Integral': '#1E293B',
+  'Manhã': '#3B526B',
+  'Tarde': '#64748B',
+  'Noite': '#94A3B8'
 };
 
 export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashboardProps> = ({
@@ -253,13 +253,12 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
   return (
     <div className="w-full space-y-6 animate-fadeIn min-w-0">
       {/* Top Header Card */}
-      <div className="bg-gradient-to-r from-emerald-950 via-teal-900 to-slate-900 text-white p-6 sm:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-emerald-800">
-        <div className="absolute right-0 top-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div className="bg-slate-900 text-white p-6 sm:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-slate-800">
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 relative z-10">
           <div>
             <div className="flex items-center gap-3 mb-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-              <span className="text-xs font-black uppercase tracking-widest text-emerald-400 bg-emerald-950/80 px-3 py-1 rounded-full border border-emerald-800">
+              <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span className="text-xs font-black uppercase tracking-widest text-slate-200 bg-slate-800 px-3 py-1 rounded-full border border-slate-700">
                 Gestão da Frequência Escolar
               </span>
               <span className="text-xs text-slate-300 font-mono">
@@ -275,10 +274,10 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
-            <div className="bg-white/10 border border-white/20 rounded-2xl px-4 py-2 flex items-center gap-2">
-              <i className="fas fa-calendar-day text-emerald-400"></i>
+            <div className="bg-slate-800 border border-slate-700 rounded-2xl px-4 py-2 flex items-center gap-2">
+              <i className="fas fa-calendar-day text-slate-300"></i>
               <div className="flex flex-col">
-                <span className="text-[10px] uppercase font-bold text-slate-300">Data da Chamada</span>
+                <span className="text-[10px] uppercase font-bold text-slate-400">Data da Chamada</span>
                 <input
                   type="date"
                   value={selectedDate}
@@ -292,7 +291,7 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
               type="button"
               onClick={handleSave}
               disabled={isSaving}
-              className="px-5 py-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-2xl transition-all shadow-lg shadow-emerald-500/30 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="px-5 py-3.5 bg-white hover:bg-slate-100 text-slate-900 font-black rounded-2xl transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {isSaving ? (
                 <>
@@ -310,40 +309,40 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
         </div>
 
         {/* Global KPI Strip */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-white/10">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-slate-800">
           <div>
-            <p className="text-[11px] font-bold text-emerald-200 uppercase tracking-wider">Matriculados</p>
+            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Matriculados</p>
             <p className="text-2xl sm:text-3xl font-black text-white mt-0.5">{totalStudents}</p>
-            <p className="text-[11px] text-slate-300">Total de alunos da escola</p>
+            <p className="text-[11px] text-slate-400">Total de alunos da escola</p>
           </div>
           <div>
-            <p className="text-[11px] font-bold text-emerald-200 uppercase tracking-wider">Presentes Hoje</p>
-            <p className="text-2xl sm:text-3xl font-black text-emerald-400 mt-0.5">{presentCount}</p>
-            <p className="text-[11px] text-emerald-200">{presenceRate}% de assiduidade</p>
+            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Presentes Hoje</p>
+            <p className="text-2xl sm:text-3xl font-black text-white mt-0.5">{presentCount}</p>
+            <p className="text-[11px] text-emerald-300">{presenceRate}% de assiduidade</p>
           </div>
           <div>
-            <p className="text-[11px] font-bold text-rose-300 uppercase tracking-wider">Faltosos (Bloqueados)</p>
-            <p className="text-2xl sm:text-3xl font-black text-rose-300 mt-0.5">{absentCount}</p>
-            <p className="text-[11px] text-slate-300">Inaptos para votar hoje</p>
+            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Faltosos (Bloqueados)</p>
+            <p className="text-2xl sm:text-3xl font-black text-white mt-0.5">{absentCount}</p>
+            <p className="text-[11px] text-rose-300">Inaptos para votar hoje</p>
           </div>
           <div>
-            <p className="text-[11px] font-bold text-indigo-300 uppercase tracking-wider">Conversão em Voto</p>
-            <p className="text-2xl sm:text-3xl font-black text-indigo-300 mt-0.5">{votedCount}</p>
-            <p className="text-[11px] text-slate-300">{voteConversionRate}% dos presentes votaram</p>
+            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Conversão em Voto</p>
+            <p className="text-2xl sm:text-3xl font-black text-white mt-0.5">{votedCount}</p>
+            <p className="text-[11px] text-slate-400">{voteConversionRate}% dos presentes votaram</p>
           </div>
         </div>
       </div>
 
       {/* Regra de Presença Banner */}
-      <div className="bg-amber-50 border border-amber-200 p-4 sm:p-5 rounded-2xl flex items-start gap-4 text-amber-900 shadow-xs">
-        <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center shrink-0 text-amber-600 text-lg">
+      <div className="bg-slate-50 border border-slate-200 p-4 sm:p-5 rounded-2xl flex items-start gap-4 text-slate-800 shadow-xs">
+        <div className="w-10 h-10 rounded-xl bg-slate-200 flex items-center justify-center shrink-0 text-slate-700 text-lg">
           <i className="fas fa-shield-alt"></i>
         </div>
         <div className="text-xs sm:text-sm">
-          <p className="font-black text-amber-950 uppercase tracking-wide">
+          <p className="font-black text-slate-900 uppercase tracking-wide">
             Regra Fundamental de Cidadania & Presença
           </p>
-          <p className="text-amber-800 mt-0.5 leading-relaxed">
+          <p className="text-slate-600 mt-0.5 leading-relaxed">
             Por padrão de segurança eleitoral, <strong>todo aluno inicia como faltoso (bloqueado para votar)</strong>.
             Apenas os discentes com a caixa de presença marcada nesta chamada escolar ficam habilitados a registrar votos nas eleições escolares da data.
           </p>
@@ -354,9 +353,9 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
         <div className={`p-4 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-3 animate-fadeIn ${
           saveFeedback.includes('sucesso')
             ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-            : 'bg-red-50 text-red-800 border border-red-200'
+            : 'bg-rose-50 text-rose-800 border border-rose-200'
         }`}>
-          <i className={`fas ${saveFeedback.includes('sucesso') ? 'fa-check-circle text-emerald-600' : 'fa-exclamation-triangle text-red-600'}`}></i>
+          <i className={`fas ${saveFeedback.includes('sucesso') ? 'fa-check-circle text-emerald-600' : 'fa-exclamation-triangle text-rose-600'}`}></i>
           <span>{saveFeedback}</span>
         </div>
       )}
@@ -368,14 +367,14 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
           <div className="flex justify-between items-center">
             <div>
               <h3 className="text-base sm:text-lg font-black text-slate-800 flex items-center gap-2">
-                <i className="fas fa-chart-area text-emerald-600"></i>
+                <i className="fas fa-chart-area text-slate-700"></i>
                 Evolução da Taxa de Assiduidade Escolar
               </h3>
               <p className="text-xs text-slate-500">
                 Histórico diário da porcentagem de presença ao longo dos dias registrados
               </p>
             </div>
-            <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full font-mono">
+            <span className="text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full font-mono">
               Hoje: {presenceRate}%
             </span>
           </div>
@@ -385,8 +384,8 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
               <AreaChart data={attendanceHistoryTrend} margin={{ left: -10, right: 20, top: 10, bottom: 0 }}>
                 <defs>
                   <linearGradient id="areaGradientPresenca" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10B981" stopOpacity={0.25} />
-                    <stop offset="95%" stopColor="#10B981" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#334155" stopOpacity={0.2} />
+                    <stop offset="95%" stopColor="#334155" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
@@ -399,8 +398,8 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
                 <Area
                   type="monotone"
                   dataKey="taxa"
-                  stroke="#10B981"
-                  strokeWidth={3}
+                  stroke="#334155"
+                  strokeWidth={2.5}
                   fillOpacity={1}
                   fill="url(#areaGradientPresenca)"
                 />
@@ -413,7 +412,7 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
         <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm space-y-4 flex flex-col justify-between">
           <div>
             <h3 className="text-base sm:text-lg font-black text-slate-800 flex items-center gap-2">
-              <i className="fas fa-layer-group text-indigo-600"></i>
+              <i className="fas fa-layer-group text-slate-700"></i>
               Frequência por Série
             </h3>
             <p className="text-xs text-slate-500">
@@ -429,7 +428,7 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
                 <YAxis domain={[0, 100]} fontSize={10} tick={{ fill: '#64748b' }} axisLine={false} tickLine={false} unit="%" />
                 <Tooltip
                   contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 8px 20px -4px rgba(0,0,0,0.1)' }}
-                  formatter={(val: any, name: any, item: any) => [
+                  formatter={(val: any, _name: any, item: any) => [
                     `${val}% (${item.payload.presentes} de ${item.payload.total} presentes)`,
                     'Assiduidade'
                   ]}
@@ -457,9 +456,9 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
 
       {/* Low Attendance Alerta se houver */}
       {lowAttendanceSeries.length > 0 && (
-        <div className="bg-rose-50 border border-rose-200 p-4 rounded-2xl flex items-center justify-between gap-4">
+        <div className="bg-rose-50/70 border border-rose-200 p-4 rounded-2xl flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <i className="fas fa-exclamation-circle text-rose-500 text-xl"></i>
+            <i className="fas fa-exclamation-circle text-rose-600 text-xl"></i>
             <div>
               <p className="text-xs font-black text-rose-900 uppercase">
                 Alerta de Frequência Abaixo da Média
@@ -484,7 +483,7 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
               <h3 className="text-lg font-black text-slate-800">
                 Registro Nominal da Chamada Escolar
               </h3>
-              <span className="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-mono">
+              <span className="text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-0.5 rounded-full font-mono">
                 {presentCount} de {totalStudents} presentes
               </span>
             </div>
@@ -497,7 +496,7 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
             <button
               type="button"
               onClick={selectAll}
-              className="text-xs font-bold px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-xl transition-colors border border-emerald-200"
+              className="text-xs font-bold px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition-colors"
             >
               <i className="fas fa-check-double mr-1.5"></i>
               Todos Presentes
@@ -505,7 +504,7 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
             <button
               type="button"
               onClick={deselectAll}
-              className="text-xs font-bold px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl transition-colors border border-rose-200"
+              className="text-xs font-bold px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors border border-slate-200"
             >
               <i className="fas fa-times-circle mr-1.5"></i>
               Todos Faltosos
@@ -540,8 +539,8 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
                   onClick={() => setActiveListTab('all')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                     activeListTab === 'all'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-500 hover:text-slate-700'
+                      ? 'bg-slate-900 text-white shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   Todos ({students.length})
@@ -551,8 +550,8 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
                   onClick={() => setActiveListTab('present')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                     activeListTab === 'present'
-                      ? 'bg-emerald-600 text-white shadow-xs'
-                      : 'text-emerald-700 hover:text-emerald-900'
+                      ? 'bg-slate-900 text-white shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   Presentes ({presentCount})
@@ -562,8 +561,8 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
                   onClick={() => setActiveListTab('absent')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                     activeListTab === 'absent'
-                      ? 'bg-rose-600 text-white shadow-xs'
-                      : 'text-rose-700 hover:text-rose-900'
+                      ? 'bg-slate-900 text-white shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   Faltosos ({absentCount})
@@ -579,7 +578,7 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
                     placeholder="Filtrar aluno..."
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
-                    className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium outline-none focus:ring-2 focus:ring-slate-400"
                   />
                 </div>
 
@@ -616,20 +615,20 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
                       onClick={() => toggleStudentPresence(student.matricula)}
                       className={`p-3.5 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-3 ${
                         isPresent
-                          ? 'bg-emerald-50/60 border-emerald-300 ring-2 ring-emerald-500/10'
-                          : 'bg-white border-slate-200/80 hover:border-slate-300 opacity-80 hover:opacity-100'
+                          ? 'bg-slate-50 border-slate-800'
+                          : 'bg-white border-slate-200 hover:border-slate-300 opacity-85 hover:opacity-100'
                       }`}
                     >
                       <div className="flex items-center gap-3 truncate">
                         <div className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 text-xs ${
                           isPresent
-                            ? 'bg-emerald-600 text-white shadow-xs'
+                            ? 'bg-slate-900 text-white shadow-xs'
                             : 'bg-slate-100 text-slate-400 border border-slate-300'
                         }`}>
                           {isPresent && <i className="fas fa-check"></i>}
                         </div>
                         <div className="truncate">
-                          <p className={`text-xs font-bold truncate ${isPresent ? 'text-emerald-950 font-black' : 'text-slate-700'}`}>
+                          <p className={`text-xs truncate ${isPresent ? 'text-slate-900 font-black' : 'text-slate-700 font-bold'}`}>
                             {student.name}
                           </p>
                           <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-mono">
@@ -645,13 +644,13 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
                       <div className="flex flex-col items-end shrink-0 gap-1">
                         <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
                           isPresent
-                            ? 'bg-emerald-200 text-emerald-900'
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                             : 'bg-slate-100 text-slate-600'
                         }`}>
                           {isPresent ? 'PRESENTE' : 'FALTOSO'}
                         </span>
                         {hasVoted && (
-                          <span className="text-[9px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-1.5 py-0.2 rounded-md">
+                          <span className="text-[9px] font-bold text-slate-700 bg-slate-100 border border-slate-200 px-1.5 py-0.2 rounded-md">
                             <i className="fas fa-vote-yea mr-1"></i>Já Votou
                           </span>
                         )}
@@ -676,7 +675,7 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
                 type="button"
                 onClick={handleSave}
                 disabled={isSaving}
-                className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs transition-all shadow-md shadow-emerald-600/20 cursor-pointer disabled:opacity-50"
+                className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs transition-all shadow-sm cursor-pointer disabled:opacity-50"
               >
                 {isSaving ? 'Gravando no banco...' : 'Confirmar e Salvar Chamada'}
               </button>
