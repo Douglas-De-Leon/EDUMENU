@@ -4,8 +4,11 @@ import {
   setDoc, 
   deleteDoc, 
   getDocs, 
+  onSnapshot,
   query, 
-  where 
+  where,
+  QuerySnapshot,
+  DocumentData
 } from 'firebase/firestore';
 import { db } from '../firebase';
 import { 
@@ -102,9 +105,36 @@ export interface VotingCategory {
   createdAt: string;
 }
 
+function buildCategoryId(name: string): string {
+  return (
+    name
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9_-]/g, '_')
+      .replace(/_+/g, '_')
+      .replace(/^_|_$/g, '') || `cat_${Date.now()}`
+  );
+}
+
+function extractCategoriesFromSnapshot(snap: QuerySnapshot<DocumentData>): string[] {
+  const map = new Map<string, string>();
+  snap.forEach(d => {
+    const data = d.data();
+    const rawName = typeof data?.name === 'string' && data.name.trim() ? data.name.trim() : '';
+    if (!rawName) return;
+    const key = rawName.toUpperCase();
+    if (!map.has(key)) {
+      map.set(key, rawName);
+    }
+  });
+  return Array.from(map.values());
+}
+
 export async function dbSaveCategory(name: string): Promise<string> {
   const cleanName = name.trim();
-  const id = cleanName.toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+  const id = buildCategoryId(cleanName);
   await setDoc(doc(db, 'categories', id), {
     id,
     name: cleanName,
@@ -114,8 +144,26 @@ export async function dbSaveCategory(name: string): Promise<string> {
 }
 
 export async function dbDeleteCategory(name: string): Promise<void> {
-  const id = name.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
-  await deleteDoc(doc(db, 'categories', id));
+  const targetUpper = name.trim().toUpperCase();
+  const normalizedId = buildCategoryId(name);
+  const legacyId = name.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+
+  const snap = await getDocs(collection(db, 'categories'));
+  const deletes: Promise<void>[] = [];
+
+  snap.forEach(d => {
+    const data = d.data();
+    const docNameUpper = typeof data?.name === 'string' ? data.name.trim().toUpperCase() : '';
+    if (docNameUpper === targetUpper || d.id === normalizedId || d.id === legacyId) {
+      deletes.push(deleteDoc(d.ref));
+    }
+  });
+
+  if (deletes.length > 0) {
+    await Promise.all(deletes);
+  } else {
+    await deleteDoc(doc(db, 'categories', normalizedId));
+  }
 }
 
 export async function dbClearAllCategories(): Promise<void> {
@@ -131,24 +179,25 @@ export async function dbClearAllCategories(): Promise<void> {
 export async function dbFetchCategories(): Promise<string[]> {
   try {
     const snap = await getDocs(collection(db, 'categories'));
-    const names: string[] = [];
-    snap.forEach(d => {
-      const data = d.data();
-      if (data && data.name) names.push(data.name);
-    });
-    if (names.length === 0) {
-      // Deixa cadastrada a categoria ALIMENTAÇÃO por padrão
-      return ['ALIMENTAÇÃO'];
-    }
-    // Garante que ALIMENTAÇÃO esteja na lista
-    if (!names.some(n => n.toUpperCase().includes('ALIMENTA'))) {
-      names.unshift('ALIMENTAÇÃO');
-    }
-    return names;
+    return extractCategoriesFromSnapshot(snap);
   } catch (e) {
     console.warn('Erro ao carregar categorias do Firestore:', e);
-    return ['ALIMENTAÇÃO'];
+    return [];
   }
+}
+
+export function dbSubscribeCategories(
+  onUpdate: (categories: string[]) => void
+): () => void {
+  return onSnapshot(
+    collection(db, 'categories'),
+    snap => {
+      onUpdate(extractCategoriesFromSnapshot(snap));
+    },
+    err => {
+      console.warn('Erro ao sincronizar categorias do Firestore:', err);
+    }
+  );
 }
 
 // --- BUSCA GERAL DE TODAS AS INFORMAÇÕES SALVAS NO BANCO ---

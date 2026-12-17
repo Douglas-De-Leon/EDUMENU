@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -17,6 +17,7 @@ import {
   Area
 } from 'recharts';
 import { Selection, MealOption, Student, VotingSession, AttendanceRecord } from '../types';
+import { dbSubscribeCategories } from '../services/databaseService';
 
 interface IntelligentVotingDashboardProps {
   selections: Selection[];
@@ -88,14 +89,28 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
   const [selectedSala, setSelectedSala] = useState<string>('all');
   const [searchAuditQuery, setSearchAuditQuery] = useState<string>('');
 
-  // Dynamic Categories from sessions, meals and default
+  const [dbCategories, setDbCategories] = useState<string[]>([]);
+
+  useEffect(() => {
+    const unsubscribe = dbSubscribeCategories(cats => {
+      setDbCategories(cats);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (
+      selectedCategory !== 'Todas' &&
+      !dbCategories.some(c => c.trim().toUpperCase() === selectedCategory.trim().toUpperCase())
+    ) {
+      setSelectedCategory('Todas');
+    }
+  }, [dbCategories, selectedCategory]);
+
+  // Categories loaded exclusively from Firestore database
   const availableCategories = useMemo(() => {
-    const set = new Set<string>();
-    votingSessions.forEach(s => s.category && set.add(s.category));
-    mealOptions.forEach(m => m.category && set.add(m.category));
-    selections.forEach(s => s.category && set.add(s.category));
-    return ['Todas', ...Array.from(set)];
-  }, [votingSessions, mealOptions, selections]);
+    return ['Todas', ...dbCategories];
+  }, [dbCategories]);
 
   // Target Date comparison string
   const targetDateBR = useMemo(() => {
@@ -113,7 +128,7 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
   // Filtered Sessions matching selected Category
   const sessionsInSelectedCategory = useMemo(() => {
     return votingSessions.filter(s => {
-      if (selectedCategory !== 'Todas' && s.category !== selectedCategory) return false;
+      if (selectedCategory !== 'Todas' && (s.category || '').trim().toUpperCase() !== selectedCategory.trim().toUpperCase()) return false;
       return true;
     });
   }, [votingSessions, selectedCategory]);
@@ -128,13 +143,13 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
   const filteredSelections = useMemo(() => {
     return selections.filter(s => {
       // Category filter
-      if (selectedCategory !== 'Todas' && s.category !== selectedCategory) return false;
+      if (selectedCategory !== 'Todas' && (s.category || '').trim().toUpperCase() !== selectedCategory.trim().toUpperCase()) return false;
 
       // Session filter
       if (selectedSessionId !== 'all') {
         if (s.votingSessionId !== selectedSessionId) {
           // Fallback matching by category & session date if session lacks explicit votingSessionId
-          if (!activeSession || s.category !== activeSession.category) return false;
+          if (!activeSession || (s.category || '').trim().toUpperCase() !== (activeSession.category || '').trim().toUpperCase()) return false;
         }
       }
 
@@ -176,7 +191,7 @@ export const IntelligentVotingDashboard: React.FC<IntelligentVotingDashboardProp
     if (activeSession && activeSession.optionIds && activeSession.optionIds.length > 0) {
       relevantOptions = mealOptions.filter(m => activeSession.optionIds.includes(m.id));
     } else if (selectedCategory !== 'Todas') {
-      relevantOptions = mealOptions.filter(m => m.category === selectedCategory);
+      relevantOptions = mealOptions.filter(m => (m.category || '').trim().toUpperCase() === selectedCategory.trim().toUpperCase());
     } else {
       relevantOptions = mealOptions;
     }

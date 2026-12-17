@@ -165,11 +165,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onSelectRo
             </div>
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.12] text-white">
-              O sistema completo que conecta a{' '}
+              O Sistema completo que conecta a{' '}
               <span className="text-slate-300 underline decoration-slate-600 decoration-2 underline-offset-8">
                 frequência escolar
               </span>{' '}
-              às urnas da merenda e à democracia da escola.
+              com às Urnas de votação da Escola.
             </h1>
 
             <p className="text-base sm:text-lg text-slate-300 max-w-3xl mx-auto leading-relaxed">

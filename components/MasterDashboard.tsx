@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AdminUser, School } from '../types';
 
 interface MasterDashboardProps {
+  activeTab?: 'schools' | 'admins';
   schools: School[];
   admins: AdminUser[];
   onAddSchool: (school: School) => void;
@@ -14,6 +15,7 @@ interface MasterDashboardProps {
 }
 
 export const MasterDashboard: React.FC<MasterDashboardProps> = ({ 
+  activeTab = 'schools',
   schools, 
   admins, 
   onAddSchool, 
@@ -27,7 +29,6 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({
   const [newSchoolName, setNewSchoolName] = useState('');
   const [newAdmin, setNewAdmin] = useState<AdminUser>({ id: '', login: '', name: '', password: '', schoolId: '' });
   const [editingAdmin, setEditingAdmin] = useState<AdminUser | null>(null);
-  const [activeTab, setActiveTab] = useState<'schools' | 'admins'>('schools');
   const [schoolToDelete, setSchoolToDelete] = useState<string | null>(null);
   const [adminToDelete, setAdminToDelete] = useState<string | null>(null);
   const [adminError, setAdminError] = useState<string | null>(null);
@@ -104,29 +105,6 @@ export const MasterDashboard: React.FC<MasterDashboardProps> = ({
 
   return (
     <div className="space-y-8 animate-fadeIn w-full">
-      <div className="flex space-x-2 border-b border-slate-200 mb-6">
-        <button
-          onClick={() => setActiveTab('schools')}
-          className={`py-3 px-6 font-bold text-sm rounded-t-xl transition-colors ${
-            activeTab === 'schools' 
-              ? 'bg-slate-900 text-white border-b-2 border-slate-900' 
-              : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
-          }`}
-        >
-          <i className="fas fa-school mr-2"></i> Escolas
-        </button>
-        <button
-          onClick={() => setActiveTab('admins')}
-          className={`py-3 px-6 font-bold text-sm rounded-t-xl transition-colors ${
-            activeTab === 'admins' 
-              ? 'bg-slate-900 text-white border-b-2 border-slate-900' 
-              : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
-          }`}
-        >
-          <i className="fas fa-users-cog mr-2"></i> Gestores
-        </button>
-      </div>
-
       {activeTab === 'schools' && (
         <div className="space-y-8">
           <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">

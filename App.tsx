@@ -1,8 +1,8 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Layout } from './components/Layout';
+import { Layout, TopNavItem, TopUserProfile } from './components/Layout';
 import { StatsDashboard } from './components/StatsDashboard';
-import { AdminDashboard } from './components/AdminDashboard';
+import { AdminDashboard, AdminSectionTab } from './components/AdminDashboard';
 import { UserManagementDashboard } from './components/UserManagementDashboard';
 import { MasterDashboard } from './components/MasterDashboard';
 import { LandingPage } from './components/LandingPage';
@@ -51,6 +51,8 @@ const App: React.FC = () => {
   const [view, setView] = useState<'student' | 'admin' | 'users' | 'master_admins'>(() => {
     return (localStorage.getItem('view') as any) || 'student';
   });
+  const [adminTab, setAdminTab] = useState<AdminSectionTab>('criar_votacao');
+  const [masterTab, setMasterTab] = useState<'schools' | 'admins'>('schools');
   const [loginStep, setLoginStep] = useState<'landing' | 'role_selection' | 'student_login' | 'admin_login'>('landing');
   const [loginId, setLoginId] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
@@ -1305,68 +1307,136 @@ const App: React.FC = () => {
     );
   }
 
+  const currentSchoolName = currentSchoolId
+    ? schools.find(s => s.id === currentSchoolId)?.name || 'Escola'
+    : undefined;
+
+  const topMenuItems: TopNavItem[] =
+    userRole === 'admin'
+      ? [
+          {
+            id: 'criar_votacao',
+            label: 'Criar Votação',
+            icon: 'fa-calendar-plus',
+            badge: schoolVotingSessions.length,
+            active: view === 'admin' && adminTab === 'criar_votacao',
+            onClick: () => {
+              setView('admin');
+              setAdminTab('criar_votacao');
+            }
+          },
+          {
+            id: 'dashboard_votacoes',
+            label: 'Dashboard de Votações',
+            icon: 'fa-chart-pie',
+            active: view === 'admin' && adminTab === 'dashboard_votacoes',
+            onClick: () => {
+              setView('admin');
+              setAdminTab('dashboard_votacoes');
+            }
+          },
+          {
+            id: 'dashboard_frequencias',
+            label: 'Dashboard de Frequências',
+            icon: 'fa-user-check',
+            active: view === 'admin' && adminTab === 'dashboard_frequencias',
+            onClick: () => {
+              setView('admin');
+              setAdminTab('dashboard_frequencias');
+            }
+          },
+          {
+            id: 'usuarios',
+            label: 'Usuários',
+            icon: 'fa-users',
+            active: view === 'users',
+            onClick: () => setView('users')
+          }
+        ]
+      : userRole === 'master'
+        ? [
+            {
+              id: 'schools',
+              label: 'Escolas',
+              icon: 'fa-school',
+              badge: schools.length,
+              active: masterTab === 'schools',
+              onClick: () => setMasterTab('schools')
+            },
+            {
+              id: 'admins',
+              label: 'Gestores',
+              icon: 'fa-users-cog',
+              badge: adminUsers.length,
+              active: masterTab === 'admins',
+              onClick: () => setMasterTab('admins')
+            }
+          ]
+        : userRole === 'student' && currentStudent
+          ? [
+              {
+                id: 'student_votacoes',
+                label: 'Votações',
+                icon: 'fa-vote-yea',
+                active: !showStudentProfileModal && !showStudentPasswordModal,
+                onClick: () => {
+                  setShowStudentProfileModal(false);
+                  setShowStudentPasswordModal(false);
+                }
+              },
+              {
+                id: 'student_contatos',
+                label: 'Contatos',
+                icon: 'fa-address-book',
+                active: showStudentProfileModal,
+                onClick: () => {
+                  setShowStudentPasswordModal(false);
+                  setShowStudentProfileModal(true);
+                }
+              },
+              {
+                id: 'student_senha',
+                label: 'Senha',
+                icon: 'fa-key',
+                active: showStudentPasswordModal,
+                onClick: () => {
+                  setShowStudentProfileModal(false);
+                  setShowStudentPasswordModal(true);
+                }
+              }
+            ]
+          : [];
+
+  const topUserProfile: TopUserProfile =
+    userRole === 'admin'
+      ? {
+          icon: 'fa-user-shield',
+          label: 'Gestão',
+          subtitle: currentSchoolName || 'Administrativa',
+          onLogout: handleExit
+        }
+      : userRole === 'master'
+        ? {
+            icon: 'fa-crown',
+            label: 'Master',
+            subtitle: 'Administrador',
+            onLogout: handleExit
+          }
+        : {
+            icon: 'fa-user-graduate',
+            label: currentStudent?.name || 'Aluno',
+            subtitle: 'Aluno',
+            onLogout: handleExit
+          };
+
   return (
     <Layout
       userRole={userRole}
+      menuItems={topMenuItems}
+      userProfile={topUserProfile}
+      isSyncing={isSyncing}
     >
       <div className="w-full space-y-6 animate-fadeIn pb-20 min-w-0">
-        
-        {/* Header with Role Info and Logout */}
-        <div className="w-full flex flex-col sm:flex-row justify-between items-center bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 gap-4 min-w-0">
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-             <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-slate-100 text-slate-700 border border-slate-200">
-                <i className={`fas ${userRole === 'student' ? 'fa-user-graduate' : userRole === 'master' ? 'fa-crown' : 'fa-user-shield'}`}></i>
-             </div>
-             <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Perfil de Acesso</p>
-                <div className="flex items-center gap-2">
-                  <p className="font-bold text-slate-900">{userRole === 'student' ? 'Portal do Aluno' : userRole === 'master' ? 'Usuário Master' : 'Gestão Administrativa'}</p>
-                  {currentSchoolId && (
-                    <span className="text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded-full uppercase tracking-wider">
-                      {schools.find(s => s.id === currentSchoolId)?.name || 'Escola'}
-                    </span>
-                  )}
-                </div>
-             </div>
-          </div>
-          
-          {userRole === 'student' && currentStudent && (
-            <div className="flex flex-wrap items-center gap-2">
-              <button 
-                type="button" 
-                onClick={() => setShowStudentProfileModal(true)} 
-                className="text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
-                title="Atualizar dados do responsável e seu e-mail"
-              >
-                <i className="fas fa-address-book text-slate-600"></i>
-                <span>Atualizar Contatos</span>
-              </button>
-
-              <button 
-                type="button" 
-                onClick={() => setShowStudentPasswordModal(true)} 
-                className="text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
-                title="Atualizar sua senha de acesso"
-              >
-                <i className="fas fa-key text-slate-600"></i>
-                <span>Atualizar Senha</span>
-              </button>
-            </div>
-          )}
-
-          {userRole === 'admin' && (
-            <div className="flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto overflow-x-auto border border-slate-200">
-               <button onClick={() => setView('admin')} className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${view === 'admin' ? 'bg-slate-900 shadow-sm text-white' : 'text-slate-600 hover:text-slate-900'}`}>Votações & Apuração</button>
-               <button onClick={() => setView('users')} className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${view === 'users' ? 'bg-slate-900 shadow-sm text-white' : 'text-slate-600 hover:text-slate-900'}`}>Usuários</button>
-            </div>
-          )}
-
-          <button onClick={handleExit} className="text-slate-400 hover:text-red-500 transition-colors px-4 py-2 font-medium text-sm flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-start">
-             <i className="fas fa-sign-out-alt"></i>
-             <span>Sair</span>
-          </button>
-        </div>
-
         {/* Modal de Atualização de Perfil para o Discente */}
         {showStudentProfileModal && currentStudent && (
           <StudentProfileModal
@@ -1389,6 +1459,7 @@ const App: React.FC = () => {
 
         {userRole === 'master' ? (
           <MasterDashboard 
+            activeTab={masterTab}
             schools={schools}
             admins={adminUsers}
             onAddSchool={handleAddSchool}
@@ -1400,6 +1471,7 @@ const App: React.FC = () => {
         ) : userRole === 'admin' ? (
           view === 'admin' ? (
             <AdminDashboard 
+              activeTab={adminTab}
               selections={schoolSelections} 
               mealOptions={schoolMealOptions} 
               votingSessions={schoolVotingSessions}

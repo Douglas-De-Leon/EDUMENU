@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -15,6 +15,7 @@ import {
   Area
 } from 'recharts';
 import { Selection, MealOption, Student, VotingSession, AttendanceRecord } from '../types';
+import { dbSubscribeCategories } from '../services/databaseService';
 
 interface RealtimeVotingChartsProps {
   selections: Selection[];
@@ -80,26 +81,30 @@ export const RealtimeVotingCharts: React.FC<RealtimeVotingChartsProps> = ({
   const [turnoFilter, setTurnoFilter] = useState<string>('all');
   const [salaFilter, setSalaFilter] = useState<string>('all');
 
+  const [dbCategories, setDbCategories] = useState<string[]>([]);
+
+  useEffect(() => {
+    const unsubscribe = dbSubscribeCategories(cats => {
+      setDbCategories(cats);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (
+      selectedCategory !== 'Todas' &&
+      !dbCategories.some(c => c.trim().toUpperCase() === selectedCategory.trim().toUpperCase())
+    ) {
+      setSelectedCategory('Todas');
+    }
+  }, [dbCategories, selectedCategory]);
+
   const dynamicCategories = useMemo(() => {
-    const list = [
+    return [
       { id: 'Todas', label: 'Todas as Categorias' },
-      { id: 'Alimentação', label: 'Alimentação / Merenda' },
-      { id: 'Gremio', label: 'Grêmio Escolar' },
-      { id: 'Representante', label: 'Representante de Classe' },
-      { id: 'Outros', label: 'Outros Assuntos' }
+      ...dbCategories.map(cat => ({ id: cat, label: cat }))
     ];
-    votingSessions.forEach(s => {
-      if (s.category && !list.some(item => item.id === s.category)) {
-        list.push({ id: s.category, label: s.category });
-      }
-    });
-    mealOptions.forEach(m => {
-      if (m.category && !list.some(item => item.id === m.category)) {
-        list.push({ id: m.category, label: m.category });
-      }
-    });
-    return list;
-  }, [votingSessions, mealOptions]);
+  }, [dbCategories]);
 
   // Active Date string when filtering by today or custom date
   const effectiveDateStr = useMemo(() => {
@@ -116,7 +121,9 @@ export const RealtimeVotingCharts: React.FC<RealtimeVotingChartsProps> = ({
 
   // Sessions matching category filter
   const availableSessions = useMemo(() => {
-    return votingSessions.filter(s => selectedCategory === 'Todas' || s.category === selectedCategory);
+    return votingSessions.filter(
+      s => selectedCategory === 'Todas' || (s.category || '').trim().toUpperCase() === selectedCategory.trim().toUpperCase()
+    );
   }, [votingSessions, selectedCategory]);
 
   // Filtered students for Turno / Sala global filters
@@ -143,7 +150,7 @@ export const RealtimeVotingCharts: React.FC<RealtimeVotingChartsProps> = ({
   // Filtered selections (votes) based on active filters
   const filteredSelections = useMemo(() => {
     return selections.filter(s => {
-      if (selectedCategory !== 'Todas' && s.category !== selectedCategory) return false;
+      if (selectedCategory !== 'Todas' && (s.category || '').trim().toUpperCase() !== selectedCategory.trim().toUpperCase()) return false;
       if (selectedSessionId !== 'all' && s.votingSessionId !== selectedSessionId) return false;
 
       if (effectiveDateBR) {
@@ -171,7 +178,7 @@ export const RealtimeVotingCharts: React.FC<RealtimeVotingChartsProps> = ({
       : null;
 
     let relevantOptions = mealOptions.filter(opt => {
-      if (selectedCategory !== 'Todas' && opt.category !== selectedCategory) return false;
+      if (selectedCategory !== 'Todas' && (opt.category || '').trim().toUpperCase() !== selectedCategory.trim().toUpperCase()) return false;
       if (activeSession && activeSession.optionIds && activeSession.optionIds.length > 0) {
         return activeSession.optionIds.includes(opt.id);
       }
@@ -244,7 +251,7 @@ export const RealtimeVotingCharts: React.FC<RealtimeVotingChartsProps> = ({
 
       // Votantes únicos neste turno dentro do escopo filtrado
       const votesInTurno = selections.filter(s => {
-        if (selectedCategory !== 'Todas' && s.category !== selectedCategory) return false;
+        if (selectedCategory !== 'Todas' && (s.category || '').trim().toUpperCase() !== selectedCategory.trim().toUpperCase()) return false;
         if (selectedSessionId !== 'all' && s.votingSessionId !== selectedSessionId) return false;
         if (effectiveDateBR) {
           if (!s.timestamp) return false;
@@ -325,7 +332,7 @@ export const RealtimeVotingCharts: React.FC<RealtimeVotingChartsProps> = ({
       const presentes = group.students.filter(st => presentSet.has(st.matricula)).length;
 
       const votesInGroup = selections.filter(sel => {
-        if (selectedCategory !== 'Todas' && sel.category !== selectedCategory) return false;
+        if (selectedCategory !== 'Todas' && (sel.category || '').trim().toUpperCase() !== selectedCategory.trim().toUpperCase()) return false;
         if (selectedSessionId !== 'all' && sel.votingSessionId !== selectedSessionId) return false;
         if (effectiveDateBR) {
           if (!sel.timestamp) return false;
@@ -657,8 +664,8 @@ export const RealtimeVotingCharts: React.FC<RealtimeVotingChartsProps> = ({
               <span className="text-3xl font-black text-slate-900 font-mono tabular-nums">
                 {summaryMetrics.totalVotesCast}
               </span>
-              <span className="text-xs text-indigo-600 font-semibold">
-                {CATEGORY_LABELS[selectedCategory]}
+              <span className="text-xs text-slate-600 font-semibold">
+                {CATEGORY_LABELS[selectedCategory] || selectedCategory}
               </span>
             </div>
           </div>

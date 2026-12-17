@@ -29,6 +29,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
 
   const [newStudent, setNewStudent] = useState<Student>(initialStudentState);
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
+  const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [studentToDelete, setStudentToDelete] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -45,17 +46,62 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
   // Selected student for quick contact detail modal
   const [selectedContactStudent, setSelectedContactStudent] = useState<Student | null>(null);
 
+  const matriculaInputRef = useRef<HTMLInputElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
-  const formRef = useRef<HTMLDivElement>(null);
 
-  const editingMatricula = editingStudent?.matricula;
+  const openCreateModal = () => {
+    setEditingStudent(null);
+    setNewStudent(initialStudentState);
+    setFormError(null);
+    setShowPassword(false);
+    setIsCreatingSerie(false);
+    setIsCreatingTurno(false);
+    setNewSerieInput('');
+    setNewTurnoInput('');
+    setIsFormModalOpen(true);
+  };
+
+  const openEditModal = (student: Student) => {
+    setEditingStudent(student);
+    setFormError(null);
+    setShowPassword(false);
+    setIsCreatingSerie(false);
+    setIsCreatingTurno(false);
+    setNewSerieInput('');
+    setNewTurnoInput('');
+    setIsFormModalOpen(true);
+  };
+
+  const closeFormModal = () => {
+    setIsFormModalOpen(false);
+    setEditingStudent(null);
+    setFormError(null);
+    setShowPassword(false);
+    setIsCreatingSerie(false);
+    setIsCreatingTurno(false);
+  };
 
   useEffect(() => {
-    if (editingMatricula && nameInputRef.current) {
-      nameInputRef.current.focus();
-      formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }, [editingMatricula]);
+    if (!isFormModalOpen) return;
+    const timer = setTimeout(() => {
+      if (editingStudent) {
+        nameInputRef.current?.focus();
+      } else {
+        matriculaInputRef.current?.focus();
+      }
+    }, 50);
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeFormModal();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isFormModalOpen, editingStudent?.matricula]);
 
   // Derived available series
   const availableSeries = useMemo(() => {
@@ -136,6 +182,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
 
     onAddStudent(cleanStudent);
     setNewStudent(initialStudentState);
+    setIsFormModalOpen(false);
   };
 
   const handleUpdateStudentSubmit = (e: React.FormEvent) => {
@@ -154,6 +201,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
 
     onUpdateStudent(cleanStudent);
     setEditingStudent(null);
+    setIsFormModalOpen(false);
   };
 
   const confirmDeleteStudent = (matricula: string) => {
@@ -165,6 +213,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
       onDeleteStudent(studentToDelete);
       if (editingStudent?.matricula === studentToDelete) {
         setEditingStudent(null);
+        setIsFormModalOpen(false);
       }
       setStudentToDelete(null);
     }
@@ -213,366 +262,27 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Form Section */}
-        <section ref={formRef} className="lg:col-span-1 bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-6 h-fit lg:sticky lg:top-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-              <i className={`fas ${editingStudent ? 'fa-edit text-slate-700' : 'fa-user-plus text-slate-700'}`}></i>
-              {editingStudent ? 'Editar Aluno' : 'Cadastrar Novo Aluno'}
+      {/* Full-Width List Section */}
+      <section className="w-full bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-6">
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+          <div>
+            <h3 className="text-xl font-bold text-slate-800 flex flex-wrap items-center gap-2">
+              <i className="fas fa-users text-slate-400"></i>
+              Alunos Matriculados
+              <span className="bg-slate-100 text-slate-700 border border-slate-200 text-xs px-2.5 py-0.5 rounded-full font-bold">
+                {filteredStudents.length} {filteredStudents.length === 1 ? 'aluno' : 'alunos'}
+              </span>
             </h3>
-            {editingStudent && (
-              <span className="text-[10px] bg-slate-200 text-slate-800 px-2.5 py-1 rounded-full font-bold uppercase tracking-wider">
-                Em Edição
-              </span>
-            )}
+            <p className="text-xs text-slate-400 mt-0.5">Lista de discentes com turmas e contatos dos responsáveis</p>
           </div>
-
-          {formError && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-600 font-bold flex items-center gap-2 animate-shake">
-              <i className="fas fa-exclamation-circle text-base shrink-0"></i>
-              <span>{formError}</span>
-            </div>
-          )}
           
-          <form onSubmit={editingStudent ? handleUpdateStudentSubmit : handleAddStudent} className="space-y-4">
-            {/* Matrícula */}
-            <div>
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
-                Matrícula <span className="text-red-500">*</span>
-              </label>
-              <input 
-                type="text" 
-                className={`w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none font-mono text-sm ${editingStudent ? 'opacity-50 cursor-not-allowed bg-slate-100' : ''}`}
-                value={editingStudent ? editingStudent.matricula : newStudent.matricula}
-                onChange={e => !editingStudent && setNewStudent({...newStudent, matricula: e.target.value})}
-                disabled={!!editingStudent}
-                required
-                placeholder="Ex: 2026001 ou CPF"
-              />
-            </div>
-
-            {/* Nome Completo */}
-            <div>
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
-                Nome Completo <span className="text-rose-600">*</span>
-              </label>
-              <input 
-                ref={nameInputRef}
-                type="text" 
-                className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-sm font-semibold"
-                value={editingStudent ? editingStudent.name : newStudent.name}
-                onChange={e => editingStudent 
-                  ? setEditingStudent({...editingStudent, name: e.target.value})
-                  : setNewStudent({...newStudent, name: e.target.value})
-                }
-                required
-                placeholder="Ex: João da Silva Santos"
-              />
-            </div>
-
-            {/* E-mail do Aluno */}
-            <div>
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
-                E-mail do Aluno
-              </label>
-              <div className="relative">
-                <i className="fas fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                <input 
-                  type="email" 
-                  className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-sm"
-                  value={editingStudent ? (editingStudent.email || '') : (newStudent.email || '')}
-                  onChange={e => editingStudent 
-                    ? setEditingStudent({...editingStudent, email: e.target.value})
-                    : setNewStudent({...newStudent, email: e.target.value})
-                  }
-                  placeholder="aluno@escola.edu.br"
-                />
-              </div>
-            </div>
-            
-            {/* Série, Turno e Turma */}
-            <div className="p-4 bg-slate-50/70 rounded-2xl border border-slate-200/80 space-y-3.5">
-              <span className="text-[11px] font-black text-slate-600 uppercase tracking-wider block flex items-center gap-1.5">
-                <i className="fas fa-chalkboard-teacher text-slate-600"></i>
-                Classificação Escolar
-              </span>
-
-              {/* Série com opção de Criar Série */}
-              <div>
-                <div className="flex justify-between items-center mb-1">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    Série <span className="text-rose-600">*</span>
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setIsCreatingSerie(prev => !prev)}
-                    className="text-[11px] font-bold text-slate-700 hover:text-slate-900 flex items-center gap-1 transition-colors"
-                  >
-                    <i className={`fas ${isCreatingSerie ? 'fa-times' : 'fa-plus'}`}></i>
-                    {isCreatingSerie ? 'Cancelar' : 'Criar Série'}
-                  </button>
-                </div>
-
-                {!isCreatingSerie ? (
-                  <select 
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-sm font-semibold text-slate-800"
-                    value={editingStudent ? editingStudent.sala : newStudent.sala}
-                    onChange={e => editingStudent 
-                      ? setEditingStudent({...editingStudent, sala: e.target.value})
-                      : setNewStudent({...newStudent, sala: e.target.value})
-                    }
-                    required
-                  >
-                    {availableSeries.map(s => (
-                      <option key={s} value={s}>{s}</option>
-                    ))}
-                  </select>
-                ) : (
-                  <div className="flex gap-1.5 animate-fadeIn">
-                    <input
-                      type="text"
-                      value={newSerieInput}
-                      onChange={e => setNewSerieInput(e.target.value)}
-                      placeholder="Ex: 4º Ano, 9º Ano EF..."
-                      className="flex-1 px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-slate-400 outline-none shadow-xs"
-                      autoFocus
-                    />
-                    <button
-                      type="button"
-                      onClick={handleAddNewSerie}
-                      disabled={!newSerieInput.trim()}
-                      className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white font-bold rounded-xl text-xs transition-colors shrink-0"
-                    >
-                      Adicionar
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {/* Turno com opção de Criar Turno */}
-              <div>
-                <div className="flex justify-between items-center mb-1">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    Turno <span className="text-rose-600">*</span>
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setIsCreatingTurno(prev => !prev)}
-                    className="text-[11px] font-bold text-slate-700 hover:text-slate-900 flex items-center gap-1 transition-colors"
-                  >
-                    <i className={`fas ${isCreatingTurno ? 'fa-times' : 'fa-plus'}`}></i>
-                    {isCreatingTurno ? 'Cancelar' : 'Criar Turno'}
-                  </button>
-                </div>
-
-                {!isCreatingTurno ? (
-                  <select
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-sm font-semibold text-slate-800"
-                    value={editingStudent ? editingStudent.turno : newStudent.turno}
-                    onChange={e => editingStudent 
-                      ? setEditingStudent({...editingStudent, turno: e.target.value})
-                      : setNewStudent({...newStudent, turno: e.target.value})
-                    }
-                    required
-                  >
-                    {availableTurnos.map(t => (
-                      <option key={t} value={t}>{t}</option>
-                    ))}
-                  </select>
-                ) : (
-                  <div className="flex gap-1.5 animate-fadeIn">
-                    <input
-                      type="text"
-                      value={newTurnoInput}
-                      onChange={e => setNewTurnoInput(e.target.value)}
-                      placeholder="Ex: Intermediário, Vespertino..."
-                      className="flex-1 px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-slate-400 outline-none shadow-xs"
-                      autoFocus
-                    />
-                    <button
-                      type="button"
-                      onClick={handleAddNewTurno}
-                      disabled={!newTurnoInput.trim()}
-                      className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white font-bold rounded-xl text-xs transition-colors shrink-0"
-                    >
-                      Adicionar
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {/* Turma (Permitir string com até 10 caracteres) */}
-              <div>
-                <div className="flex justify-between items-center mb-1">
-                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    Turma
-                  </label>
-                  <span className="text-[10px] font-mono text-slate-400">
-                    {((editingStudent ? editingStudent.turma : newStudent.turma) || '').length}/10 caracteres
-                  </span>
-                </div>
-                <input 
-                  type="text" 
-                  maxLength={10}
-                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-sm font-bold text-slate-800 uppercase"
-                  value={editingStudent ? (editingStudent.turma || '') : (newStudent.turma || '')}
-                  onChange={e => {
-                    const val = e.target.value.slice(0, 10);
-                    if (editingStudent) {
-                      setEditingStudent({...editingStudent, turma: val});
-                    } else {
-                      setNewStudent({...newStudent, turma: val});
-                    }
-                  }}
-                  placeholder="Ex: 101, A, INFO-A"
-                  required
-                />
-                <p className="text-[10px] text-slate-400 mt-1">
-                  Permite identificadores com até 10 caracteres (ex: 101, A, B-2, TI-01).
-                </p>
-              </div>
-            </div>
-
-            {/* Contato do Responsável (Nome, E-mail, Telefone) */}
-            <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
-              <div className="flex items-center gap-2 text-slate-800 font-bold text-xs uppercase tracking-wider">
-                <i className="fas fa-user-friends text-slate-600"></i>
-                <span>Contato do Responsável</span>
-              </div>
-              
-              <div>
-                <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1">
-                  Nome do Responsável
-                </label>
-                <div className="relative">
-                  <i className="fas fa-user absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                  <input 
-                    type="text" 
-                    className="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-xs font-medium text-slate-800"
-                    value={editingStudent ? (editingStudent.responsibleName || '') : (newStudent.responsibleName || '')}
-                    onChange={e => editingStudent 
-                      ? setEditingStudent({...editingStudent, responsibleName: e.target.value})
-                      : setNewStudent({...newStudent, responsibleName: e.target.value})
-                    }
-                    placeholder="Ex: Maria de Souza (Mãe/Pai/Tutor)"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1">
-                  E-mail do Responsável
-                </label>
-                <div className="relative">
-                  <i className="fas fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                  <input 
-                    type="email" 
-                    className="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-xs font-medium text-slate-800"
-                    value={editingStudent ? (editingStudent.responsibleEmail || '') : (newStudent.responsibleEmail || '')}
-                    onChange={e => editingStudent 
-                      ? setEditingStudent({...editingStudent, responsibleEmail: e.target.value})
-                      : setNewStudent({...newStudent, responsibleEmail: e.target.value})
-                    }
-                    placeholder="responsavel@gmail.com"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1">
-                  Telefone / WhatsApp do Responsável
-                </label>
-                <div className="relative">
-                  <i className="fas fa-phone-alt absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                  <input 
-                    type="tel" 
-                    className="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-xs font-mono font-medium text-slate-800"
-                    value={editingStudent ? (editingStudent.responsiblePhone || '') : (newStudent.responsiblePhone || '')}
-                    onChange={e => editingStudent 
-                      ? setEditingStudent({...editingStudent, responsiblePhone: e.target.value})
-                      : setNewStudent({...newStudent, responsiblePhone: e.target.value})
-                    }
-                    placeholder="(11) 98765-4321"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Senha */}
-            <div>
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
-                Senha de Acesso à Urna <span className="text-red-500">*</span>
-              </label>
-              <div className="relative">
-                <input 
-                  type={showPassword ? "text" : "password"}
-                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none pr-10 text-sm font-mono"
-                  value={editingStudent ? (editingStudent.password || '') : (newStudent.password || '')}
-                  onChange={e => editingStudent 
-                    ? setEditingStudent({...editingStudent, password: e.target.value})
-                    : setNewStudent({...newStudent, password: e.target.value})
-                  }
-                  required
-                  placeholder="Senha para autenticação do voto"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none"
-                  title={showPassword ? 'Ocultar senha' : 'Ver senha'}
-                >
-                  <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
-                </button>
-              </div>
-            </div>
-            
-            {/* Action buttons */}
-            <div className="flex gap-2 pt-2">
-              <button 
-                type="submit"
-                className="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl shadow-sm transition-all active:scale-95 text-sm flex items-center justify-center gap-2"
-              >
-                <i className={`fas ${editingStudent ? 'fa-check' : 'fa-user-check'}`}></i>
-                {editingStudent ? 'Atualizar Aluno' : 'Cadastrar Aluno'}
-              </button>
-              
-              {editingStudent && (
-                <button 
-                  type="button"
-                  onClick={() => {
-                    setEditingStudent(null);
-                    setFormError(null);
-                  }}
-                  className="px-4 py-3 bg-slate-200 hover:bg-slate-300 text-slate-600 font-bold rounded-xl transition-all text-sm"
-                >
-                  Cancelar
-                </button>
-              )}
-            </div>
-          </form>
-        </section>
-
-        {/* List Section */}
-        <section className="lg:col-span-2 bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-6">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-            <div>
-              <h3 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-                <i className="fas fa-users text-slate-400"></i>
-                Alunos Matriculados
-                <span className="bg-slate-100 text-slate-700 border border-slate-200 text-xs px-2.5 py-0.5 rounded-full ml-2 font-bold">
-                  {filteredStudents.length} {filteredStudents.length === 1 ? 'aluno' : 'alunos'}
-                </span>
-              </h3>
-              <p className="text-xs text-slate-400 mt-0.5">Lista de discentes com turmas e contatos dos responsáveis</p>
-            </div>
-            
-            <div className="relative w-full sm:w-72">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+            <div className="relative flex-1 sm:w-72">
               <i className="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
               <input 
                 type="text" 
                 placeholder="Buscar por nome, matrícula, turma, responsável..." 
-                className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-xs font-semibold"
+                className="w-full pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-xs font-semibold"
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
               />
@@ -586,9 +296,19 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
                 </button>
               )}
             </div>
-          </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-slate-100 whitespace-nowrap sm:whitespace-normal">
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl shadow-sm transition-all active:scale-95 text-xs sm:text-sm flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+            >
+              <i className="fas fa-user-plus"></i>
+              <span>Cadastrar</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto rounded-2xl border border-slate-100 whitespace-nowrap sm:whitespace-normal">
             <table className="w-full text-left border-collapse min-w-[650px]">
               <thead className="bg-slate-50">
                 <tr>
@@ -682,7 +402,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
                         ) : (
                           <button
                             type="button"
-                            onClick={() => setEditingStudent(student)}
+                            onClick={() => openEditModal(student)}
                             className="text-[11px] text-slate-400 hover:text-slate-700 flex items-center gap-1 font-medium transition-colors"
                           >
                             <i className="fas fa-plus-circle text-[10px]"></i>
@@ -704,8 +424,8 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
                           </button>
                         )}
                         <button 
-                          onClick={() => setEditingStudent(student)}
-                          className={`p-2 rounded-lg transition-colors ${editingStudent?.matricula === student.matricula ? 'text-slate-900 bg-slate-200' : 'text-slate-600 hover:bg-slate-100'}`}
+                          onClick={() => openEditModal(student)}
+                          className={`p-2 rounded-lg transition-colors ${editingStudent?.matricula === student.matricula && isFormModalOpen ? 'text-slate-900 bg-slate-200' : 'text-slate-600 hover:bg-slate-100'}`}
                           title="Editar aluno"
                         >
                           <i className="fas fa-pencil-alt"></i>
@@ -731,8 +451,380 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
               </tbody>
             </table>
           </div>
-        </section>
-      </div>
+      </section>
+
+      {/* Registration / Edit Student Card Modal */}
+      {isFormModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm animate-fadeIn p-4 overflow-y-auto"
+          onClick={closeFormModal}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200/80 overflow-hidden max-h-[92vh] flex flex-col animate-scaleIn"
+            onClick={e => e.stopPropagation()}
+          >
+            {/* Card Header */}
+            <div className="bg-slate-900 text-white p-5 sm:p-6 border-b border-slate-800 flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-lg text-white">
+                  <i className={`fas ${editingStudent ? 'fa-edit' : 'fa-user-plus'}`}></i>
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-lg sm:text-xl font-black tracking-tight text-white">
+                      {editingStudent ? 'Editar Aluno' : 'Cadastrar Novo Aluno'}
+                    </h3>
+                    {editingStudent && (
+                      <span className="text-[10px] bg-slate-800 text-slate-200 border border-slate-700 px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
+                        Em Edição
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-300 mt-0.5">
+                    {editingStudent
+                      ? 'Atualize os dados escolares, credenciais ou contato do responsável.'
+                      : 'Preencha as informações abaixo para matricular o aluno na urna.'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={closeFormModal}
+                className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                title="Fechar"
+              >
+                <i className="fas fa-times text-xs"></i>
+              </button>
+            </div>
+
+            {/* Card Body / Form */}
+            <form
+              onSubmit={editingStudent ? handleUpdateStudentSubmit : handleAddStudent}
+              className="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1"
+            >
+              {formError && (
+                <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-bold flex items-center gap-2 animate-shake">
+                  <i className="fas fa-exclamation-circle text-base shrink-0"></i>
+                  <span>{formError}</span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Matrícula */}
+                <div>
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                    Matrícula <span className="text-rose-600">*</span>
+                  </label>
+                  <input 
+                    ref={matriculaInputRef}
+                    type="text" 
+                    className={`w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none font-mono text-sm ${editingStudent ? 'opacity-60 cursor-not-allowed bg-slate-100' : ''}`}
+                    value={editingStudent ? editingStudent.matricula : newStudent.matricula}
+                    onChange={e => !editingStudent && setNewStudent({...newStudent, matricula: e.target.value})}
+                    disabled={!!editingStudent}
+                    required
+                    placeholder="Ex: 2026001 ou CPF"
+                  />
+                </div>
+
+                {/* Nome Completo */}
+                <div>
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                    Nome Completo <span className="text-rose-600">*</span>
+                  </label>
+                  <input 
+                    ref={nameInputRef}
+                    type="text" 
+                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-sm font-semibold"
+                    value={editingStudent ? editingStudent.name : newStudent.name}
+                    onChange={e => editingStudent 
+                      ? setEditingStudent({...editingStudent, name: e.target.value})
+                      : setNewStudent({...newStudent, name: e.target.value})
+                    }
+                    required
+                    placeholder="Ex: João da Silva Santos"
+                  />
+                </div>
+
+                {/* E-mail do Aluno */}
+                <div>
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                    E-mail do Aluno
+                  </label>
+                  <div className="relative">
+                    <i className="fas fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input 
+                      type="email" 
+                      className="w-full pl-9 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-sm"
+                      value={editingStudent ? (editingStudent.email || '') : (newStudent.email || '')}
+                      onChange={e => editingStudent 
+                        ? setEditingStudent({...editingStudent, email: e.target.value})
+                        : setNewStudent({...newStudent, email: e.target.value})
+                      }
+                      placeholder="aluno@escola.edu.br"
+                    />
+                  </div>
+                </div>
+
+                {/* Senha */}
+                <div>
+                  <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                    Senha de Acesso à Urna <span className="text-rose-600">*</span>
+                  </label>
+                  <div className="relative">
+                    <input 
+                      type={showPassword ? "text" : "password"}
+                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none pr-10 text-sm font-mono"
+                      value={editingStudent ? (editingStudent.password || '') : (newStudent.password || '')}
+                      onChange={e => editingStudent 
+                        ? setEditingStudent({...editingStudent, password: e.target.value})
+                        : setNewStudent({...newStudent, password: e.target.value})
+                      }
+                      required
+                      placeholder="Senha para autenticação do voto"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none"
+                      title={showPassword ? 'Ocultar senha' : 'Ver senha'}
+                    >
+                      <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              
+              {/* Série, Turno e Turma */}
+              <div className="p-4 bg-slate-50/70 rounded-2xl border border-slate-200/80 space-y-3.5">
+                <span className="text-[11px] font-black text-slate-600 uppercase tracking-wider block flex items-center gap-1.5">
+                  <i className="fas fa-chalkboard-teacher text-slate-600"></i>
+                  Classificação Escolar
+                </span>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  {/* Série com opção de Criar Série */}
+                  <div>
+                    <div className="flex justify-between items-center mb-1">
+                      <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                        Série <span className="text-rose-600">*</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setIsCreatingSerie(prev => !prev)}
+                        className="text-[11px] font-bold text-slate-700 hover:text-slate-900 flex items-center gap-1 transition-colors"
+                      >
+                        <i className={`fas ${isCreatingSerie ? 'fa-times' : 'fa-plus'}`}></i>
+                        {isCreatingSerie ? 'Cancelar' : 'Criar'}
+                      </button>
+                    </div>
+
+                    {!isCreatingSerie ? (
+                      <select 
+                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-sm font-semibold text-slate-800"
+                        value={editingStudent ? editingStudent.sala : newStudent.sala}
+                        onChange={e => editingStudent 
+                          ? setEditingStudent({...editingStudent, sala: e.target.value})
+                          : setNewStudent({...newStudent, sala: e.target.value})
+                        }
+                        required
+                      >
+                        {availableSeries.map(s => (
+                          <option key={s} value={s}>{s}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <div className="flex gap-1.5 animate-fadeIn">
+                        <input
+                          type="text"
+                          value={newSerieInput}
+                          onChange={e => setNewSerieInput(e.target.value)}
+                          placeholder="Ex: 4º Ano"
+                          className="flex-1 min-w-0 px-2.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-slate-400 outline-none"
+                          autoFocus
+                        />
+                        <button
+                          type="button"
+                          onClick={handleAddNewSerie}
+                          disabled={!newSerieInput.trim()}
+                          className="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white font-bold rounded-xl text-xs transition-colors shrink-0"
+                        >
+                          OK
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Turno com opção de Criar Turno */}
+                  <div>
+                    <div className="flex justify-between items-center mb-1">
+                      <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                        Turno <span className="text-rose-600">*</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setIsCreatingTurno(prev => !prev)}
+                        className="text-[11px] font-bold text-slate-700 hover:text-slate-900 flex items-center gap-1 transition-colors"
+                      >
+                        <i className={`fas ${isCreatingTurno ? 'fa-times' : 'fa-plus'}`}></i>
+                        {isCreatingTurno ? 'Cancelar' : 'Criar'}
+                      </button>
+                    </div>
+
+                    {!isCreatingTurno ? (
+                      <select
+                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-sm font-semibold text-slate-800"
+                        value={editingStudent ? editingStudent.turno : newStudent.turno}
+                        onChange={e => editingStudent 
+                          ? setEditingStudent({...editingStudent, turno: e.target.value})
+                          : setNewStudent({...newStudent, turno: e.target.value})
+                        }
+                        required
+                      >
+                        {availableTurnos.map(t => (
+                          <option key={t} value={t}>{t}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <div className="flex gap-1.5 animate-fadeIn">
+                        <input
+                          type="text"
+                          value={newTurnoInput}
+                          onChange={e => setNewTurnoInput(e.target.value)}
+                          placeholder="Ex: Vespertino"
+                          className="flex-1 min-w-0 px-2.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-slate-400 outline-none"
+                          autoFocus
+                        />
+                        <button
+                          type="button"
+                          onClick={handleAddNewTurno}
+                          disabled={!newTurnoInput.trim()}
+                          className="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white font-bold rounded-xl text-xs transition-colors shrink-0"
+                        >
+                          OK
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Turma (até 10 caracteres) */}
+                  <div>
+                    <div className="flex justify-between items-center mb-1">
+                      <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                        Turma <span className="text-rose-600">*</span>
+                      </label>
+                      <span className="text-[10px] font-mono text-slate-400">
+                        {((editingStudent ? editingStudent.turma : newStudent.turma) || '').length}/10
+                      </span>
+                    </div>
+                    <input 
+                      type="text" 
+                      maxLength={10}
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-sm font-bold text-slate-800 uppercase"
+                      value={editingStudent ? (editingStudent.turma || '') : (newStudent.turma || '')}
+                      onChange={e => {
+                        const val = e.target.value.slice(0, 10);
+                        if (editingStudent) {
+                          setEditingStudent({...editingStudent, turma: val});
+                        } else {
+                          setNewStudent({...newStudent, turma: val});
+                        }
+                      }}
+                      placeholder="Ex: 101, A, INFO-A"
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Contato do Responsável (Nome, E-mail, Telefone) */}
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
+                <div className="flex items-center gap-2 text-slate-800 font-bold text-xs uppercase tracking-wider">
+                  <i className="fas fa-user-friends text-slate-600"></i>
+                  <span>Contato do Responsável</span>
+                </div>
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="sm:col-span-2">
+                    <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1">
+                      Nome do Responsável
+                    </label>
+                    <div className="relative">
+                      <i className="fas fa-user absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                      <input 
+                        type="text" 
+                        className="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-xs font-medium text-slate-800"
+                        value={editingStudent ? (editingStudent.responsibleName || '') : (newStudent.responsibleName || '')}
+                        onChange={e => editingStudent 
+                          ? setEditingStudent({...editingStudent, responsibleName: e.target.value})
+                          : setNewStudent({...newStudent, responsibleName: e.target.value})
+                        }
+                        placeholder="Ex: Maria de Souza (Mãe/Pai/Tutor)"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1">
+                      E-mail do Responsável
+                    </label>
+                    <div className="relative">
+                      <i className="fas fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                      <input 
+                        type="email" 
+                        className="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-xs font-medium text-slate-800"
+                        value={editingStudent ? (editingStudent.responsibleEmail || '') : (newStudent.responsibleEmail || '')}
+                        onChange={e => editingStudent 
+                          ? setEditingStudent({...editingStudent, responsibleEmail: e.target.value})
+                          : setNewStudent({...newStudent, responsibleEmail: e.target.value})
+                        }
+                        placeholder="responsavel@gmail.com"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1">
+                      Telefone / WhatsApp
+                    </label>
+                    <div className="relative">
+                      <i className="fas fa-phone-alt absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                      <input 
+                        type="tel" 
+                        className="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-slate-400 outline-none text-xs font-mono font-medium text-slate-800"
+                        value={editingStudent ? (editingStudent.responsiblePhone || '') : (newStudent.responsiblePhone || '')}
+                        onChange={e => editingStudent 
+                          ? setEditingStudent({...editingStudent, responsiblePhone: e.target.value})
+                          : setNewStudent({...newStudent, responsiblePhone: e.target.value})
+                        }
+                        placeholder="(11) 98765-4321"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              {/* Action buttons */}
+              <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-3 border-t border-slate-100">
+                <button 
+                  type="button"
+                  onClick={closeFormModal}
+                  className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition-all text-sm cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button 
+                  type="submit"
+                  className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl shadow-sm transition-all active:scale-95 text-sm flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <i className={`fas ${editingStudent ? 'fa-check' : 'fa-user-check'}`}></i>
+                  {editingStudent ? 'Atualizar Aluno' : 'Cadastrar Aluno'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Contact Details Modal */}
       {selectedContactStudent && (
@@ -826,8 +918,9 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
               <button
                 type="button"
                 onClick={() => {
-                  setEditingStudent(selectedContactStudent);
+                  const target = selectedContactStudent;
                   setSelectedContactStudent(null);
+                  openEditModal(target);
                 }}
                 className="flex-1 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs transition-colors flex items-center justify-center gap-2"
               >

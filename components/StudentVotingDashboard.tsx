@@ -1,7 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Student, VotingSession, MealOption, Selection, AttendanceRecord } from '../types';
 import { StudentProfileModal } from './StudentProfileModal';
 import { getSessionTimingStatus } from '../utils/votingStatus';
+import { dbSubscribeCategories } from '../services/databaseService';
 
 interface StudentVotingDashboardProps {
   currentStudent: Student;
@@ -43,6 +44,23 @@ export const StudentVotingDashboard: React.FC<StudentVotingDashboardProps> = ({
   const [justVotedSessionId, setJustVotedSessionId] = useState<string | null>(null);
   const [receiptSession, setReceiptSession] = useState<VotingSession | null>(null);
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [dbCategories, setDbCategories] = useState<string[]>([]);
+
+  useEffect(() => {
+    const unsubscribe = dbSubscribeCategories(cats => {
+      setDbCategories(cats);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (
+      categoryFilter !== 'all' &&
+      !dbCategories.some(c => c.trim().toUpperCase() === categoryFilter.trim().toUpperCase())
+    ) {
+      setCategoryFilter('all');
+    }
+  }, [dbCategories, categoryFilter]);
   const [voteError, setVoteError] = useState<string | null>(null);
 
   // Play audio feedbacks (electronic urn simulation)
@@ -643,18 +661,11 @@ export const StudentVotingDashboard: React.FC<StudentVotingDashboardProps> = ({
             <div className="flex flex-wrap items-center gap-2">
               {[
                 { id: 'all', label: 'Todas as Categorias', icon: 'fa-list-ul' },
-                { id: 'Alimentação', label: 'Alimentação', icon: 'fa-utensils' },
-                { id: 'Gremio', label: 'Grêmio', icon: 'fa-users' },
-                { id: 'Representante', label: 'Representantes', icon: 'fa-user-tie' },
-                { id: 'Outros', label: 'Outros', icon: 'fa-clipboard-check' },
-                ...votingSessions
-                  .filter(s => s.category && !['ALIMENTAÇÃO', 'ALIMENTACAO', 'GREMIO', 'GRÊMIO', 'REPRESENTANTE', 'OUTROS'].includes(s.category.trim().toUpperCase()))
-                  .reduce((acc, s) => {
-                    if (!acc.some(x => x.id.trim().toUpperCase() === s.category.trim().toUpperCase())) {
-                      acc.push({ id: s.category, label: s.category, icon: 'fa-tag' });
-                    }
-                    return acc;
-                  }, [] as { id: string; label: string; icon: string }[])
+                ...dbCategories.map(cat => ({
+                  id: cat,
+                  label: cat,
+                  icon: 'fa-tag'
+                }))
               ].map(tab => (
                 <button
                   key={tab.id}
