@@ -1,52 +1,31 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { Student, AttendanceRecord, Selection, VotingSession } from '../types';
 import {
-  ResponsiveContainer,
-  ComposedChart,
-  BarChart,
-  Bar,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  Cell,
-  PieChart,
-  Pie,
-  AreaChart,
-  Area
-} from 'recharts';
-import { Student, AttendanceRecord, Selection } from '../types';
+  ExecutiveKpiMosaic,
+  DivergingBalanceChart,
+  DivergingDatum,
+  ProgressDonutCard,
+  StudentDiagnosticsPanel,
+  evaluateStudentsEngagement,
+  formatPtNumber
+} from './DashboardAnalyticsPrimitives';
 
 interface IntelligentAttendanceDashboardProps {
   students: Student[];
   attendanceRecords: AttendanceRecord[];
   onSaveAttendance: (date: string, presentMatriculas: string[]) => Promise<void> | void;
   selections?: Selection[];
+  votingSessions?: VotingSession[];
   currentSchoolId?: string | null;
 }
-
-const SERIE_COLORS: Record<string, string> = {
-  '1º Ano': '#1E293B',
-  '2º Ano': '#475569',
-  '3º Ano': '#94A3B8'
-};
-
-const TURNO_COLORS: Record<string, string> = {
-  'Integral': '#1E293B',
-  'Manhã': '#3B526B',
-  'Tarde': '#64748B',
-  'Noite': '#94A3B8'
-};
 
 export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashboardProps> = ({
   students,
   attendanceRecords,
   onSaveAttendance,
   selections = [],
-  currentSchoolId
+  votingSessions = []
 }) => {
-  // Current date in YYYY-MM-DD
   const getTodayDateStr = () => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -55,36 +34,32 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
   const todayStr = getTodayDateStr();
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
 
-  // Attendance management state for the selected date
+  // Attendance state for selected date
   const [presentMatriculas, setPresentMatriculas] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
 
-  // List filters
+  // Chart dimension toggle
+  const [divergingView, setDivergingView] = useState<'dia' | 'serie' | 'turno'>('dia');
+
+  // Calling list filters
   const [activeListTab, setActiveListTab] = useState<'all' | 'present' | 'absent'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSala, setSelectedSala] = useState<string>('all');
   const [selectedTurno, setSelectedTurno] = useState<string>('all');
   const [isListExpanded, setIsListExpanded] = useState(true);
 
-  // Load existing attendance record for selectedDate
   useEffect(() => {
     const existing = attendanceRecords.find(a => a.date === selectedDate);
     if (existing) {
       setPresentMatriculas(existing.presentMatriculas || []);
     } else {
-      // REGRA DE OURO: Por padrão, todo discente inicia como FALTOSO (desmarcado / bloqueado).
+      // Por padrão, todo aluno inicia como faltoso (bloqueado para votar até ser marcado presente)
       setPresentMatriculas([]);
     }
     setSaveFeedback(null);
   }, [selectedDate, attendanceRecords]);
 
-  // Current record
-  const currentRecord = useMemo(() => {
-    return attendanceRecords.find(a => a.date === selectedDate) || null;
-  }, [attendanceRecords, selectedDate]);
-
-  // Unique Salas and Turnos
   const availableSalas = useMemo(() => {
     const set = new Set<string>(['1º Ano', '2º Ano', '3º Ano']);
     students.forEach(s => s.sala && set.add(s.sala));
@@ -97,35 +72,17 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
     return Array.from(set);
   }, [students]);
 
-  // Toggle single student presence
   const toggleStudentPresence = (matricula: string) => {
-    setPresentMatriculas(prev => {
-      if (prev.includes(matricula)) {
-        return prev.filter(m => m !== matricula);
-      } else {
-        return [...prev, matricula];
-      }
-    });
+    setPresentMatriculas(prev =>
+      prev.includes(matricula) ? prev.filter(m => m !== matricula) : [...prev, matricula]
+    );
   };
 
-  // Bulk actions
-  const selectAll = () => {
-    setPresentMatriculas(students.map(s => s.matricula));
-  };
+  const selectAll = () => setPresentMatriculas(students.map(s => s.matricula));
+  const deselectAll = () => setPresentMatriculas([]);
+  const invertSelection = () =>
+    setPresentMatriculas(prev => students.map(s => s.matricula).filter(m => !prev.includes(m)));
 
-  const deselectAll = () => {
-    setPresentMatriculas([]);
-  };
-
-  const invertSelection = () => {
-    setPresentMatriculas(prev => {
-      return students
-        .map(s => s.matricula)
-        .filter(m => !prev.includes(m));
-    });
-  };
-
-  // Save attendance
   const handleSave = async () => {
     setIsSaving(true);
     try {
@@ -139,11 +96,11 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
     }
   };
 
-  // Target Date in PT-BR
+  // Selected date in PT-BR
   const [sY, sM, sD] = selectedDate.split('-').map(Number);
   const selectedDateBR = new Date(sY, sM - 1, sD).toLocaleDateString('pt-BR');
 
-  // Votes cast on this date
+  // Votes cast on selectedDate
   const votesOnSelectedDate = useMemo(() => {
     return selections.filter(s => {
       if (!s.timestamp) return false;
@@ -152,343 +109,422 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
     });
   }, [selections, selectedDateBR]);
 
-  const uniqueVoterMatriculasOnDate = useMemo(() => {
-    return new Set(votesOnSelectedDate.map(s => s.matricula));
-  }, [votesOnSelectedDate]);
+  const uniqueVoterMatriculasOnDate = useMemo(
+    () => new Set(votesOnSelectedDate.map(s => s.matricula)),
+    [votesOnSelectedDate]
+  );
 
-  // Key Attendance Metrics for the Day
+  // Core Attendance KPIs for Selected Date
   const totalStudents = students.length;
-  const presentCount = presentMatriculas.length;
-  const absentCount = totalStudents - presentCount;
+  const presentSet = useMemo(() => new Set(presentMatriculas), [presentMatriculas]);
+  const presentCount = presentSet.size;
+  const absentCount = Math.max(0, totalStudents - presentCount);
   const presenceRate = totalStudents > 0 ? Number(((presentCount / totalStudents) * 100).toFixed(1)) : 0;
-  const votedCount = uniqueVoterMatriculasOnDate.size;
-  const voteConversionRate = presentCount > 0 ? Number(((votedCount / presentCount) * 100).toFixed(1)) : 0;
+  const absenceRate = totalStudents > 0 ? Number(((absentCount / totalStudents) * 100).toFixed(1)) : 0;
 
-  // Filtered Students for the interactive list
+  // Present students who voted vs abstained on selected date
+  const presentWhoVotedCount = useMemo(() => {
+    let count = 0;
+    presentSet.forEach(mat => {
+      if (uniqueVoterMatriculasOnDate.has(mat)) count += 1;
+    });
+    return count;
+  }, [presentSet, uniqueVoterMatriculasOnDate]);
+
+  const votedCount = uniqueVoterMatriculasOnDate.size;
+  const voteConversionRate =
+    presentCount > 0 ? Number(((presentWhoVotedCount / presentCount) * 100).toFixed(1)) : 0;
+  const presentNotVotedCount = Math.max(0, presentCount - presentWhoVotedCount);
+  const presentAbstentionRate =
+    presentCount > 0 ? Number(((presentNotVotedCount / presentCount) * 100).toFixed(1)) : 0;
+
+  // Effective attendance records including current unsaved edits for selectedDate
+  const effectiveAttendanceRecords = useMemo(() => {
+    const hasRecord = attendanceRecords.some(r => r.date === selectedDate);
+    if (hasRecord) {
+      return attendanceRecords.map(r =>
+        r.date === selectedDate ? { ...r, presentMatriculas } : r
+      );
+    }
+    if (presentCount > 0) {
+      return [
+        ...attendanceRecords,
+        {
+          id: `draft_${selectedDate}`,
+          date: selectedDate,
+          presentMatriculas,
+          updatedAt: new Date().toISOString()
+        }
+      ];
+    }
+    return attendanceRecords;
+  }, [attendanceRecords, selectedDate, presentMatriculas, presentCount]);
+
+  // Intelligent Student Engagement Diagnostics (Attendance + Elections)
+  const diagnostics = useMemo(
+    () => evaluateStudentsEngagement(students, effectiveAttendanceRecords, selections, votingSessions),
+    [students, effectiveAttendanceRecords, selections, votingSessions]
+  );
+
+  const diagnosticsByMatricula = useMemo(() => {
+    const map: Record<string, (typeof diagnostics.rows)[number]> = {};
+    diagnostics.rows.forEach(row => {
+      map[row.student.matricula] = row;
+    });
+    return map;
+  }, [diagnostics.rows]);
+
+  const deltaVsHistorical =
+    diagnostics.totalAttendanceDays > 0
+      ? Number((presenceRate - diagnostics.avgAttendancePct).toFixed(1))
+      : 0;
+
+  const studentsMeetingAttendanceCount = useMemo(
+    () => diagnostics.rows.filter(r => r.attendancePct !== null && r.attendancePct >= 75).length,
+    [diagnostics.rows]
+  );
+
+  const positiveAttendancePct =
+    totalStudents > 0 ? Number(((studentsMeetingAttendanceCount / totalStudents) * 100).toFixed(1)) : 0;
+  const alertStudentsPct =
+    totalStudents > 0 ? Number(((diagnostics.anyAlertCount / totalStudents) * 100).toFixed(1)) : 0;
+
+  // Diverging Positive vs Negative Chart Data (Reference BI Model)
+  const divergingChartData: DivergingDatum[] = useMemo(() => {
+    if (divergingView === 'dia') {
+      const sorted = [...effectiveAttendanceRecords].sort((a, b) => a.date.localeCompare(b.date)).slice(-12);
+      if (sorted.length === 0) {
+        return [
+          {
+            label: selectedDateBR.slice(0, 5),
+            fullLabel: selectedDateBR,
+            positive: presentCount,
+            negative: -absentCount,
+            balance: presentCount - absentCount
+          }
+        ];
+      }
+      return sorted.map(rec => {
+        const [y, m, d] = rec.date.split('-').map(Number);
+        const dateShort = new Date(y, m - 1, d).toLocaleDateString('pt-BR', {
+          day: '2-digit',
+          month: '2-digit'
+        });
+        const pres = new Set(rec.presentMatriculas || []).size;
+        const abs = Math.max(0, totalStudents - pres);
+        return {
+          label: dateShort,
+          fullLabel: `${dateShort}/${y}`,
+          positive: pres,
+          negative: -abs,
+          balance: pres - abs
+        };
+      });
+    }
+
+    if (divergingView === 'serie') {
+      return availableSalas
+        .map(serie => {
+          const serieStudents = students.filter(s => (s.sala || '1º Ano') === serie);
+          const total = serieStudents.length;
+          if (total === 0) return null;
+          const pres = serieStudents.filter(s => presentSet.has(s.matricula)).length;
+          const abs = Math.max(0, total - pres);
+          return {
+            label: serie,
+            fullLabel: `${serie} (${total} alunos)`,
+            positive: pres,
+            negative: -abs,
+            balance: pres - abs
+          };
+        })
+        .filter((item): item is DivergingDatum => item !== null);
+    }
+
+    // By Turno
+    return availableTurnos
+      .map(turno => {
+        const turnoStudents = students.filter(s => (s.turno || 'Integral') === turno);
+        const total = turnoStudents.length;
+        if (total === 0) return null;
+        const pres = turnoStudents.filter(s => presentSet.has(s.matricula)).length;
+        const abs = Math.max(0, total - pres);
+        return {
+          label: turno,
+          fullLabel: `${turno} (${total} alunos)`,
+          positive: pres,
+          negative: -abs,
+          balance: pres - abs
+        };
+      })
+      .filter((item): item is DivergingDatum => item !== null);
+  }, [
+    divergingView,
+    effectiveAttendanceRecords,
+    selectedDateBR,
+    presentCount,
+    absentCount,
+    totalStudents,
+    availableSalas,
+    availableTurnos,
+    students,
+    presentSet
+  ]);
+
+  // Filtered students for the calling roster
   const filteredStudents = useMemo(() => {
     return students.filter(student => {
       if (selectedSala !== 'all' && student.sala !== selectedSala) return false;
       if (selectedTurno !== 'all' && student.turno !== selectedTurno) return false;
 
-      const isPresent = presentMatriculas.includes(student.matricula);
+      const isPresent = presentSet.has(student.matricula);
       if (activeListTab === 'present' && !isPresent) return false;
       if (activeListTab === 'absent' && isPresent) return false;
 
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
-        const matchName = student.name.toLowerCase().includes(q);
-        const matchMat = student.matricula.toLowerCase().includes(q);
-        const matchTurma = student.turma ? student.turma.toLowerCase().includes(q) : false;
-        return matchName || matchMat || matchTurma;
+        return (
+          student.name.toLowerCase().includes(q) ||
+          student.matricula.toLowerCase().includes(q) ||
+          (student.turma || '').toLowerCase().includes(q)
+        );
       }
 
       return true;
     });
-  }, [students, selectedSala, selectedTurno, activeListTab, searchQuery, presentMatriculas]);
+  }, [students, selectedSala, selectedTurno, activeListTab, searchQuery, presentSet]);
 
-  // 1. RECHARTS DATA: Historical Attendance Trend (across all recorded dates)
-  const attendanceHistoryTrend = useMemo(() => {
-    if (attendanceRecords.length === 0) {
-      return [{ date: selectedDateBR, taxa: presenceRate, presentes: presentCount, total: totalStudents }];
-    }
-
-    const sorted = [...attendanceRecords].sort((a, b) => a.date.localeCompare(b.date));
-    return sorted.map(rec => {
-      const [y, m, d] = rec.date.split('-').map(Number);
-      const dateLabel = new Date(y, m - 1, d).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-      const presCount = rec.presentMatriculas ? rec.presentMatriculas.length : 0;
-      const rate = totalStudents > 0 ? Number(((presCount / totalStudents) * 100).toFixed(1)) : 0;
-      return {
-        date: dateLabel,
-        rawDate: rec.date,
-        taxa: rate,
-        presentes: presCount,
-        total: totalStudents
-      };
-    });
-  }, [attendanceRecords, totalStudents, presenceRate, presentCount, selectedDateBR]);
-
-  // 2. RECHARTS DATA: Attendance Rate by Série (Ano)
-  const attendanceBySerieData = useMemo(() => {
-    const seriesList = ['1º Ano', '2º Ano', '3º Ano'];
-    return seriesList.map(serie => {
-      const serieStudents = students.filter(s => s.sala === serie);
-      const seriePresent = serieStudents.filter(s => presentMatriculas.includes(s.matricula)).length;
-      const total = serieStudents.length;
-      const rate = total > 0 ? Number(((seriePresent / total) * 100).toFixed(1)) : 0;
-      return {
-        serie,
-        presentes: seriePresent,
-        faltosos: total - seriePresent,
-        total,
-        taxa: rate,
-        fillColor: SERIE_COLORS[serie] || '#6366F1'
-      };
-    });
-  }, [students, presentMatriculas]);
-
-  // 3. RECHARTS DATA: Attendance by Turno
-  const attendanceByTurnoData = useMemo(() => {
-    const turnos = ['Integral', 'Manhã', 'Tarde', 'Noite'];
-    return turnos.map(turno => {
-      const tStudents = students.filter(s => s.turno === turno);
-      const tPresent = tStudents.filter(s => presentMatriculas.includes(s.matricula)).length;
-      const total = tStudents.length;
-      const rate = total > 0 ? Number(((tPresent / total) * 100).toFixed(1)) : 0;
-      return {
-        turno,
-        presentes: tPresent,
-        total,
-        taxa: rate,
-        fillColor: TURNO_COLORS[turno] || '#0EA5E9'
-      };
-    }).filter(t => t.total > 0);
-  }, [students, presentMatriculas]);
-
-  // Low attendance warning detection
-  const lowAttendanceSeries = useMemo(() => {
-    return attendanceBySerieData.filter(s => s.total > 0 && s.taxa < 75);
-  }, [attendanceBySerieData]);
+  const targetPresentCount = Math.ceil(totalStudents * 0.75);
+  const balanceVsTarget = presentCount - targetPresentCount;
 
   return (
-    <div className="w-full space-y-6 animate-fadeIn min-w-0">
-      {/* Top Header Card */}
-      <div className="bg-slate-900 text-white p-6 sm:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-slate-800">
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 relative z-10">
-          <div>
-            <div className="flex items-center gap-3 mb-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span className="text-xs font-black uppercase tracking-widest text-slate-200 bg-slate-800 px-3 py-1 rounded-full border border-slate-700">
-                Gestão da Frequência Escolar
-              </span>
-              <span className="text-xs text-slate-300 font-mono">
-                Data Ativa: {selectedDateBR}
-              </span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-              Dashboard Inteligente de Frequências
-            </h2>
-            <p className="text-slate-300 text-sm max-w-2xl mt-1">
-              Chamada escolar integrada, monitoramento da assiduidade e validação de presença obrigatória para habilitação nas urnas.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
-            <div className="bg-slate-800 border border-slate-700 rounded-2xl px-4 py-2 flex items-center gap-2">
-              <i className="fas fa-calendar-day text-slate-300"></i>
-              <div className="flex flex-col">
-                <span className="text-[10px] uppercase font-bold text-slate-400">Data da Chamada</span>
-                <input
-                  type="date"
-                  value={selectedDate}
-                  onChange={e => setSelectedDate(e.target.value)}
-                  className="bg-transparent border-none outline-none text-sm font-bold text-white cursor-pointer"
-                />
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={isSaving}
-              className="px-5 py-3.5 bg-white hover:bg-slate-100 text-slate-900 font-black rounded-2xl transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              {isSaving ? (
-                <>
-                  <i className="fas fa-circle-notch fa-spin"></i>
-                  <span>Salvando...</span>
-                </>
-              ) : (
-                <>
-                  <i className="fas fa-cloud-upload-alt text-base"></i>
-                  <span>Salvar Frequência</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Global KPI Strip */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-slate-800">
-          <div>
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Matriculados</p>
-            <p className="text-2xl sm:text-3xl font-black text-white mt-0.5">{totalStudents}</p>
-            <p className="text-[11px] text-slate-400">Total de alunos da escola</p>
-          </div>
-          <div>
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Presentes Hoje</p>
-            <p className="text-2xl sm:text-3xl font-black text-white mt-0.5">{presentCount}</p>
-            <p className="text-[11px] text-emerald-300">{presenceRate}% de assiduidade</p>
-          </div>
-          <div>
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Faltosos (Bloqueados)</p>
-            <p className="text-2xl sm:text-3xl font-black text-white mt-0.5">{absentCount}</p>
-            <p className="text-[11px] text-rose-300">Inaptos para votar hoje</p>
-          </div>
-          <div>
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Conversão em Voto</p>
-            <p className="text-2xl sm:text-3xl font-black text-white mt-0.5">{votedCount}</p>
-            <p className="text-[11px] text-slate-400">{voteConversionRate}% dos presentes votaram</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Regra de Presença Banner */}
-      <div className="bg-slate-50 border border-slate-200 p-4 sm:p-5 rounded-2xl flex items-start gap-4 text-slate-800 shadow-xs">
-        <div className="w-10 h-10 rounded-xl bg-slate-200 flex items-center justify-center shrink-0 text-slate-700 text-lg">
-          <i className="fas fa-shield-alt"></i>
-        </div>
-        <div className="text-xs sm:text-sm">
-          <p className="font-black text-slate-900 uppercase tracking-wide">
-            Regra Fundamental de Cidadania & Presença
+    <div className="w-full space-y-5 animate-fadeIn min-w-0">
+      {/* Compact Executive Toolbar with Date Picker & Save Action */}
+      <div className="bg-white border border-slate-200/90 rounded-lg p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+            Dashboard de Frequências
+          </h2>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Chamada de {selectedDateBR} · Acompanhamento de presenças, faltas e participação eleitoral dos discentes
           </p>
-          <p className="text-slate-600 mt-0.5 leading-relaxed">
-            Por padrão de segurança eleitoral, <strong>todo aluno inicia como faltoso (bloqueado para votar)</strong>.
-            Apenas os discentes com a caixa de presença marcada nesta chamada escolar ficam habilitados a registrar votos nas eleições escolares da data.
-          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5">
+            <i className="fas fa-calendar-day text-slate-500 text-xs"></i>
+            <label className="text-[11px] font-medium text-slate-500 whitespace-nowrap">Data:</label>
+            <input
+              type="date"
+              value={selectedDate}
+              onChange={e => setSelectedDate(e.target.value)}
+              className="bg-transparent border-none outline-none text-xs font-bold text-slate-900 cursor-pointer font-mono"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={isSaving}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
+          >
+            {isSaving ? (
+              <>
+                <i className="fas fa-circle-notch fa-spin"></i>
+                <span>Salvando...</span>
+              </>
+            ) : (
+              <>
+                <i className="fas fa-cloud-upload-alt"></i>
+                <span>Salvar Frequência</span>
+              </>
+            )}
+          </button>
         </div>
       </div>
 
       {saveFeedback && (
-        <div className={`p-4 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-3 animate-fadeIn ${
-          saveFeedback.includes('sucesso')
-            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-            : 'bg-rose-50 text-rose-800 border border-rose-200'
-        }`}>
-          <i className={`fas ${saveFeedback.includes('sucesso') ? 'fa-check-circle text-emerald-600' : 'fa-exclamation-triangle text-rose-600'}`}></i>
+        <div
+          className={`px-4 py-3 rounded-lg text-xs font-semibold flex items-center gap-2.5 border ${
+            saveFeedback.includes('sucesso')
+              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+              : 'bg-rose-50 text-rose-800 border-rose-200'
+          }`}
+        >
+          <i
+            className={`fas ${
+              saveFeedback.includes('sucesso') ? 'fa-check-circle text-emerald-600' : 'fa-exclamation-triangle text-rose-600'
+            }`}
+          ></i>
           <span>{saveFeedback}</span>
         </div>
       )}
 
-      {/* Analytical Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* 1. Assiduidade Histórica */}
-        <div className="lg:col-span-2 bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
-          <div className="flex justify-between items-center">
-            <div>
-              <h3 className="text-base sm:text-lg font-black text-slate-800 flex items-center gap-2">
-                <i className="fas fa-chart-area text-slate-700"></i>
-                Evolução da Taxa de Assiduidade Escolar
-              </h3>
-              <p className="text-xs text-slate-500">
-                Histórico diário da porcentagem de presença ao longo dos dias registrados
-              </p>
-            </div>
-            <span className="text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full font-mono">
-              Hoje: {presenceRate}%
-            </span>
-          </div>
+      {/* SECTION 1: Executive BI Mosaic (2x2 Left + Central Signature Ring + 2x2 Right) */}
+      <ExecutiveKpiMosaic
+        leftTop={[
+          {
+            title: 'Total de Alunos',
+            value: formatPtNumber(totalStudents),
+            deltaText: `${availableSalas.length} séries cadastradas`,
+            deltaTone: 'neutral',
+            subtitle: 'Base total matriculada'
+          },
+          {
+            title: 'Alunos Presentes',
+            value: formatPtNumber(presentCount),
+            deltaText:
+              diagnostics.totalAttendanceDays > 0
+                ? `${deltaVsHistorical >= 0 ? '+' : ''}${formatPtNumber(deltaVsHistorical, 1)}% vs média`
+                : `${formatPtNumber(presenceRate, 1)}% da escola`,
+            deltaTone: deltaVsHistorical >= 0 && presentCount > 0 ? 'positive' : 'negative',
+            subtitle: 'Habilitados para votar'
+          }
+        ]}
+        leftBottom={[
+          {
+            title: 'Alunos Faltosos',
+            value: formatPtNumber(absentCount),
+            deltaText: `${formatPtNumber(absenceRate, 1)}% ausentes`,
+            deltaTone: absentCount > 0 ? 'negative' : 'positive',
+            subtitle: 'Bloqueados na urna hoje'
+          },
+          {
+            title: 'Presentes que Votaram',
+            value: formatPtNumber(votedCount),
+            deltaText: `${formatPtNumber(voteConversionRate, 1)}% dos presentes`,
+            deltaTone: voteConversionRate >= 75 ? 'positive' : presentCount > 0 ? 'negative' : 'neutral',
+            subtitle: `Votos registrados em ${selectedDateBR}`
+          }
+        ]}
+        centerGauge={{
+          title: '% Assiduidade Escolar',
+          percentage: presenceRate,
+          targetLabel: 'Objetivo: 75,0%',
+          targetValue: 75,
+          subDetail: `${presentCount} de ${totalStudents} alunos`
+        }}
+        rightTop={[
+          {
+            title: 'Presentes sem Voto',
+            value: formatPtNumber(presentNotVotedCount),
+            deltaText: `${formatPtNumber(presentAbstentionRate, 1)}% de abstenção`,
+            deltaTone: presentAbstentionRate > 25 ? 'negative' : 'positive',
+            subtitle: 'Aptos que ainda não votaram'
+          },
+          {
+            title: 'Média Histórica',
+            value: `${formatPtNumber(diagnostics.avgAttendancePct, 1)}%`,
+            deltaText: `${formatPtNumber(diagnostics.totalAttendanceDays)} chamadas registradas`,
+            deltaTone: diagnostics.avgAttendancePct >= 75 ? 'positive' : 'negative',
+            subtitle: 'Frequência média acumulada'
+          }
+        ]}
+        rightBottom={[
+          {
+            title: 'Índice Positivo (≥ 75%)',
+            value: `${formatPtNumber(positiveAttendancePct, 1)}%`,
+            valueTone: positiveAttendancePct >= 75 ? 'positive' : 'default',
+            emphasisSubtitle: `${studentsMeetingAttendanceCount} alunos assíduos`,
+            subtitle: 'Dentro da meta escolar'
+          },
+          {
+            title: 'Índice Baixo (Em Alerta)',
+            value: `${formatPtNumber(alertStudentsPct, 1)}%`,
+            valueTone: diagnostics.anyAlertCount > 0 ? 'negative' : 'positive',
+            emphasisSubtitle: `${diagnostics.anyAlertCount} alunos em risco`,
+            subtitle: 'Baixa presença ou participação'
+          }
+        ]}
+      />
 
-          <div className="h-64 w-full pt-2">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={attendanceHistoryTrend} margin={{ left: -10, right: 20, top: 10, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="areaGradientPresenca" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#334155" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="#334155" stopOpacity={0.0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="date" fontSize={10} tick={{ fill: '#64748b' }} axisLine={false} tickLine={false} />
-                <YAxis domain={[0, 100]} fontSize={10} tick={{ fill: '#64748b' }} axisLine={false} tickLine={false} unit="%" />
-                <Tooltip
-                  contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 8px 20px -4px rgba(0,0,0,0.1)' }}
-                  formatter={(val: any) => [`${val}%`, 'Taxa de Presença']}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="taxa"
-                  stroke="#334155"
-                  strokeWidth={2.5}
-                  fillOpacity={1}
-                  fill="url(#areaGradientPresenca)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+      {/* SECTION 2: Bottom BI Row (50% Diverging Positive/Negative Chart + 25% Positive Donut + 25% Negative Donut) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+        <div className="lg:col-span-6">
+          <DivergingBalanceChart
+            title="Presentes vs. Faltosos — Balanço de Frequência"
+            subtitle="Barras acima de zero mostram alunos presentes; abaixo de zero mostram faltosos e a linha indica o saldo"
+            data={divergingChartData}
+            positiveLabel="Presentes"
+            negativeLabel="Faltosos"
+            balanceLabel="Saldo Líquido"
+            rightControls={
+              <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
+                {[
+                  { id: 'dia', label: 'Por Dia' },
+                  { id: 'serie', label: 'Por Série' },
+                  { id: 'turno', label: 'Por Turno' }
+                ].map(opt => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setDivergingView(opt.id as any)}
+                    className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                      divergingView === opt.id
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            }
+          />
         </div>
 
-        {/* 2. Assiduidade por Série */}
-        <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-sm space-y-4 flex flex-col justify-between">
-          <div>
-            <h3 className="text-base sm:text-lg font-black text-slate-800 flex items-center gap-2">
-              <i className="fas fa-layer-group text-slate-700"></i>
-              Frequência por Série
-            </h3>
-            <p className="text-xs text-slate-500">
-              Assiduidade comparativa entre 1º, 2º e 3º ano
-            </p>
-          </div>
+        <div className="lg:col-span-3">
+          <ProgressDonutCard
+            title="% Presença na Data"
+            percentage={presenceRate}
+            variant="positive"
+            rows={[
+              {
+                label: 'Meta escolar (75%)',
+                value: `${formatPtNumber(targetPresentCount)} alunos`
+              },
+              {
+                label: 'Saldo vs Meta',
+                value: `${balanceVsTarget >= 0 ? '+' : ''}${formatPtNumber(balanceVsTarget)} alunos`,
+                tone: balanceVsTarget >= 0 ? 'positive' : 'negative'
+              }
+            ]}
+          />
+        </div>
 
-          <div className="h-56 w-full pt-2">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={attendanceBySerieData} margin={{ left: -15, right: 10, top: 10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="serie" fontSize={11} tick={{ fill: '#475569', fontWeight: 'bold' }} axisLine={false} tickLine={false} />
-                <YAxis domain={[0, 100]} fontSize={10} tick={{ fill: '#64748b' }} axisLine={false} tickLine={false} unit="%" />
-                <Tooltip
-                  contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 8px 20px -4px rgba(0,0,0,0.1)' }}
-                  formatter={(val: any, _name: any, item: any) => [
-                    `${val}% (${item.payload.presentes} de ${item.payload.total} presentes)`,
-                    'Assiduidade'
-                  ]}
-                />
-                <Bar dataKey="taxa" radius={[6, 6, 0, 0]} barSize={34}>
-                  {attendanceBySerieData.map(entry => (
-                    <Cell key={entry.serie} fill={entry.fillColor} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2 border-t border-slate-100 pt-3">
-            {attendanceBySerieData.map(entry => (
-              <div key={entry.serie} className="text-center p-2 rounded-xl bg-slate-50">
-                <p className="text-[11px] font-bold text-slate-500">{entry.serie}</p>
-                <p className="text-sm font-black text-slate-800">{entry.taxa}%</p>
-                <p className="text-[10px] text-slate-400 font-mono">{entry.presentes}/{entry.total}</p>
-              </div>
-            ))}
-          </div>
+        <div className="lg:col-span-3">
+          <ProgressDonutCard
+            title="% Faltosos na Data"
+            percentage={absenceRate}
+            variant="negative"
+            rows={[
+              {
+                label: 'Baixa presença (< 75%)',
+                value: `${formatPtNumber(diagnostics.lowAttendanceCount)} alunos`,
+                tone: diagnostics.lowAttendanceCount > 0 ? 'negative' : 'default'
+              },
+              {
+                label: 'Baixa participação (< 50%)',
+                value: `${formatPtNumber(diagnostics.lowVotingCount)} alunos`,
+                tone: diagnostics.lowVotingCount > 0 ? 'negative' : 'default'
+              }
+            ]}
+          />
         </div>
       </div>
 
-      {/* Low Attendance Alerta se houver */}
-      {lowAttendanceSeries.length > 0 && (
-        <div className="bg-rose-50/70 border border-rose-200 p-4 rounded-2xl flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <i className="fas fa-exclamation-circle text-rose-600 text-xl"></i>
-            <div>
-              <p className="text-xs font-black text-rose-900 uppercase">
-                Alerta de Frequência Abaixo da Média
-              </p>
-              <p className="text-xs text-rose-700">
-                {lowAttendanceSeries.map(s => `${s.serie} (${s.taxa}%)`).join(', ')} apresenta assiduidade inferior a 75%. Recomenda-se contato com os responsáveis.
-              </p>
-            </div>
-          </div>
-          <span className="text-[11px] font-black text-rose-700 bg-rose-100 px-3 py-1 rounded-full shrink-0">
-            Atenção Pedagógica
-          </span>
-        </div>
-      )}
+      {/* SECTION 3: Intelligent Student Diagnostics (Low Attendance & Low Election Participation) */}
+      <StudentDiagnosticsPanel summary={diagnostics} />
 
-      {/* Interactive Student Calling Panel (Chamada de Sala) */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-        {/* Header with expand toggle */}
-        <div className="p-6 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-50/50">
+      {/* SECTION 4: Interactive Student Calling Panel (Chamada de Sala) */}
+      <div className="bg-white border border-slate-200/90 rounded-lg overflow-hidden">
+        <div className="p-5 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-slate-50/50">
           <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-lg font-black text-slate-800">
-                Registro Nominal da Chamada Escolar
-              </h3>
-              <span className="text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-0.5 rounded-full font-mono">
-                {presentCount} de {totalStudents} presentes
-              </span>
-            </div>
+            <h3 className="text-sm font-bold text-slate-900">
+              Registro Nominal da Chamada Escolar · {presentCount} de {totalStudents} presentes
+            </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Marque os alunos presentes para liberar o acesso individual à cabine de votação
+              Marque os alunos presentes em {selectedDateBR} para liberar o acesso individual às urnas (todo aluno inicia como faltoso)
             </p>
           </div>
 
@@ -496,50 +532,46 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
             <button
               type="button"
               onClick={selectAll}
-              className="text-xs font-bold px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition-colors"
+              className="text-xs font-semibold px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg transition-colors cursor-pointer whitespace-nowrap"
             >
-              <i className="fas fa-check-double mr-1.5"></i>
               Todos Presentes
             </button>
             <button
               type="button"
               onClick={deselectAll}
-              className="text-xs font-bold px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors border border-slate-200"
+              className="text-xs font-semibold px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors border border-slate-200 cursor-pointer whitespace-nowrap"
             >
-              <i className="fas fa-times-circle mr-1.5"></i>
               Todos Faltosos
             </button>
             <button
               type="button"
               onClick={invertSelection}
-              className="text-xs font-bold px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition-colors border border-slate-200"
+              className="text-xs font-semibold px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-colors border border-slate-200 cursor-pointer whitespace-nowrap"
             >
-              <i className="fas fa-exchange-alt mr-1.5"></i>
               Inverter
             </button>
             <button
               type="button"
               onClick={() => setIsListExpanded(!isListExpanded)}
-              className="text-xs font-bold px-3 py-2 bg-white text-slate-700 hover:bg-slate-100 rounded-xl transition-colors border border-slate-200"
+              className="text-xs font-semibold px-3 py-1.5 bg-white text-slate-700 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 cursor-pointer whitespace-nowrap"
             >
-              <i className={`fas ${isListExpanded ? 'fa-chevron-up' : 'fa-chevron-down'} mr-1`}></i>
-              {isListExpanded ? 'Recolher Lista' : 'Expandir Lista'}
+              <i className={`fas ${isListExpanded ? 'fa-chevron-up' : 'fa-chevron-down'} mr-1.5`}></i>
+              {isListExpanded ? 'Recolher' : 'Expandir'}
             </button>
           </div>
         </div>
 
         {isListExpanded && (
-          <div className="p-6 space-y-4">
-            {/* Filter and Tab bar for the calling list */}
-            <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
-              {/* Tabs */}
-              <div className="flex bg-slate-100 p-1 rounded-xl">
+          <div className="p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+              {/* Segmented Tabs */}
+              <div className="flex bg-slate-100 p-1 rounded-lg">
                 <button
                   type="button"
                   onClick={() => setActiveListTab('all')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                     activeListTab === 'all'
-                      ? 'bg-slate-900 text-white shadow-xs'
+                      ? 'bg-white text-slate-900 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -548,9 +580,9 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
                 <button
                   type="button"
                   onClick={() => setActiveListTab('present')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                     activeListTab === 'present'
-                      ? 'bg-slate-900 text-white shadow-xs'
+                      ? 'bg-white text-slate-900 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -559,9 +591,9 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
                 <button
                   type="button"
                   onClick={() => setActiveListTab('absent')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                     activeListTab === 'absent'
-                      ? 'bg-slate-900 text-white shadow-xs'
+                      ? 'bg-white text-slate-900 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
@@ -569,7 +601,7 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
                 </button>
               </div>
 
-              {/* Filters */}
+              {/* Search & Filters */}
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative flex-1 sm:w-56">
                   <i className="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
@@ -578,106 +610,114 @@ export const IntelligentAttendanceDashboard: React.FC<IntelligentAttendanceDashb
                     placeholder="Filtrar aluno..."
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
-                    className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium outline-none focus:ring-2 focus:ring-slate-400"
+                    className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs outline-none focus:ring-2 focus:ring-slate-300"
                   />
                 </div>
 
                 <select
                   value={selectedSala}
                   onChange={e => setSelectedSala(e.target.value)}
-                  className="p-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 outline-none"
+                  className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 outline-none cursor-pointer"
                 >
                   <option value="all">Todas as Séries</option>
-                  {availableSalas.map(s => <option key={s} value={s}>{s}</option>)}
+                  {availableSalas.map(s => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
                 </select>
 
                 <select
                   value={selectedTurno}
                   onChange={e => setSelectedTurno(e.target.value)}
-                  className="p-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 outline-none"
+                  className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 outline-none cursor-pointer"
                 >
                   <option value="all">Todos os Turnos</option>
-                  {availableTurnos.map(t => <option key={t} value={t}>{t}</option>)}
+                  {availableTurnos.map(t => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
 
             {/* Students Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-96 overflow-y-auto pr-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-96 overflow-y-auto pr-1">
               {filteredStudents.length > 0 ? (
                 filteredStudents.map(student => {
-                  const isPresent = presentMatriculas.includes(student.matricula);
+                  const isPresent = presentSet.has(student.matricula);
                   const hasVoted = uniqueVoterMatriculasOnDate.has(student.matricula);
+                  const diag = diagnosticsByMatricula[student.matricula];
 
                   return (
                     <div
                       key={student.matricula}
                       onClick={() => toggleStudentPresence(student.matricula)}
-                      className={`p-3.5 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                      className={`p-3 rounded-lg border transition-all cursor-pointer flex items-center justify-between gap-3 ${
                         isPresent
-                          ? 'bg-slate-50 border-slate-800'
-                          : 'bg-white border-slate-200 hover:border-slate-300 opacity-85 hover:opacity-100'
+                          ? 'bg-teal-50/40 border-[#0D9488]'
+                          : 'bg-white border-slate-200 hover:border-slate-300'
                       }`}
                     >
-                      <div className="flex items-center gap-3 truncate">
-                        <div className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 text-xs ${
-                          isPresent
-                            ? 'bg-slate-900 text-white shadow-xs'
-                            : 'bg-slate-100 text-slate-400 border border-slate-300'
-                        }`}>
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div
+                          className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 text-[10px] ${
+                            isPresent
+                              ? 'bg-[#0D9488] text-white'
+                              : 'bg-slate-100 text-slate-400 border border-slate-300'
+                          }`}
+                        >
                           {isPresent && <i className="fas fa-check"></i>}
                         </div>
-                        <div className="truncate">
-                          <p className={`text-xs truncate ${isPresent ? 'text-slate-900 font-black' : 'text-slate-700 font-bold'}`}>
-                            {student.name}
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-slate-900 truncate">{student.name}</p>
+                          <p className="text-[10px] text-slate-500 font-mono truncate tabular-nums">
+                            {student.matricula} · {student.sala}
+                            {student.turma ? ` ${student.turma}` : ''}
+                            {diag && diag.isLowAttendance && diag.attendancePct !== null
+                              ? ` · Freq. ${formatPtNumber(diag.attendancePct, 0)}%`
+                              : ''}
                           </p>
-                          <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-mono">
-                            <span>{student.matricula}</span>
-                            <span>•</span>
-                            <span>{student.sala} {student.turma ? `T.${student.turma}` : ''}</span>
-                            <span>•</span>
-                            <span>{student.turno}</span>
-                          </div>
                         </div>
                       </div>
 
-                      <div className="flex flex-col items-end shrink-0 gap-1">
-                        <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
-                          isPresent
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            : 'bg-slate-100 text-slate-600'
-                        }`}>
-                          {isPresent ? 'PRESENTE' : 'FALTOSO'}
+                      <div className="flex flex-col items-end shrink-0 gap-0.5 text-right">
+                        <span
+                          className={`text-[11px] font-bold ${
+                            isPresent ? 'text-[#0D9488]' : 'text-[#E04444]'
+                          }`}
+                        >
+                          {isPresent ? 'Presente' : 'Faltoso'}
                         </span>
-                        {hasVoted && (
-                          <span className="text-[9px] font-bold text-slate-700 bg-slate-100 border border-slate-200 px-1.5 py-0.2 rounded-md">
-                            <i className="fas fa-vote-yea mr-1"></i>Já Votou
-                          </span>
-                        )}
+                        {hasVoted ? (
+                          <span className="text-[10px] font-medium text-slate-600">Votou</span>
+                        ) : diag && (diag.isLowAttendance || diag.isLowVoting) ? (
+                          <span className="text-[10px] font-semibold text-[#D97706]">Índice baixo</span>
+                        ) : null}
                       </div>
                     </div>
                   );
                 })
               ) : (
-                <div className="col-span-full py-12 text-center text-slate-400">
-                  <i className="fas fa-user-slash text-3xl mb-2 text-slate-300"></i>
-                  <p className="text-xs">Nenhum aluno encontrado para os filtros selecionados.</p>
+                <div className="col-span-full py-10 text-center text-slate-400 text-xs">
+                  Nenhum aluno encontrado para os filtros selecionados.
                 </div>
               )}
             </div>
 
-            {/* Bottom Actions inside list */}
             <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-3">
-              <span className="text-xs text-slate-500 font-medium">
-                Mostrando <strong>{filteredStudents.length}</strong> discentes de {totalStudents}.
+              <span className="text-xs text-slate-500 tabular-nums">
+                Mostrando <strong className="text-slate-800">{filteredStudents.length}</strong> de{' '}
+                {totalStudents} discentes
               </span>
               <button
                 type="button"
                 onClick={handleSave}
                 disabled={isSaving}
-                className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs transition-all shadow-sm cursor-pointer disabled:opacity-50"
+                className="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-lg text-xs transition-colors cursor-pointer disabled:opacity-50"
               >
-                {isSaving ? 'Gravando no banco...' : 'Confirmar e Salvar Chamada'}
+                {isSaving ? 'Salvando no banco...' : 'Confirmar e Salvar Chamada'}
               </button>
             </div>
           </div>

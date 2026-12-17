@@ -78,6 +78,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           attendanceRecords={attendanceRecords}
           onSaveAttendance={onSaveAttendance || (async () => {})}
           selections={selections}
+          votingSessions={votingSessions}
           currentSchoolId={currentSchoolId}
         />
       )}

@@ -236,32 +236,7 @@ export const UserManagementDashboard: React.FC<UserManagementDashboardProps> = (
   }, [students, searchTerm]);
 
   return (
-    <div className="space-y-10 animate-fadeIn">
-      {/* Header Overview Card */}
-      <div className="bg-slate-900 p-6 sm:p-8 rounded-3xl text-white shadow-sm border border-slate-800 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-        <div>
-          <div className="inline-flex items-center gap-2 bg-slate-800 text-slate-200 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider border border-slate-700 mb-2">
-            <i className="fas fa-user-graduate"></i>
-            Cadastro & Gestão Discente
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
-            Gestão de Alunos e Responsáveis
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-300 font-medium max-w-2xl mt-1">
-            Cadastre novos alunos com turmas flexíveis (até 10 caracteres), séries e turnos personalizáveis, e gerencie informações de contato direto dos responsáveis.
-          </p>
-        </div>
-        <div className="flex items-center gap-3 bg-slate-800 px-5 py-3 rounded-2xl border border-slate-700 self-stretch md:self-auto justify-between md:justify-start">
-          <div className="text-right">
-            <span className="text-[10px] text-slate-300 uppercase font-bold tracking-wider block">Total de Alunos</span>
-            <span className="text-2xl font-black text-white">{students.length}</span>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-slate-700 flex items-center justify-center text-white text-lg">
-            <i className="fas fa-users"></i>
-          </div>
-        </div>
-      </div>
-
+    <div className="space-y-6 animate-fadeIn">
       {/* Full-Width List Section */}
       <section className="w-full bg-white p-6 sm:p-8 rounded-3xl border border-slate-100 shadow-sm space-y-6">
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">

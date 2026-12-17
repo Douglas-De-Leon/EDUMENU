@@ -1316,7 +1316,7 @@ const App: React.FC = () => {
       ? [
           {
             id: 'criar_votacao',
-            label: 'Criar Votação',
+            label: 'Votação',
             icon: 'fa-calendar-plus',
             badge: schoolVotingSessions.length,
             active: view === 'admin' && adminTab === 'criar_votacao',

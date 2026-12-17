@@ -41,18 +41,18 @@ export const Layout: React.FC<LayoutProps> = ({
       <header className="bg-slate-900 text-white shadow-sm border-b border-slate-800 sticky top-0 z-50 w-full">
         <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10">
           {/* Barra Superior Única: Esquerda = Logo | Centro = Menu Único | Direita = Usuário */}
-          <div className="min-h-[64px] py-2.5 flex xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center justify-between gap-3">
+          <div className="min-h-[64px] py-2.5 flex items-center justify-between gap-3 lg:gap-6">
             {/* Esquerda: Logo */}
-            <div className="flex items-center space-x-2.5 shrink-0 xl:justify-self-start">
+            <div className="flex items-center space-x-2.5 shrink-0">
               <i className="fas fa-check-to-slot text-xl text-slate-300"></i>
               <span className="text-lg sm:text-xl font-black tracking-tight text-white">EDUVOTAÇÃO</span>
             </div>
 
             {/* Centro: Menu Único com Todas as Opções de Tela */}
-            {hasMenu ? (
+            {hasMenu && (
               <nav
                 aria-label="Menu principal"
-                className="hidden lg:flex items-center justify-center min-w-0 flex-1 xl:flex-none xl:justify-self-center"
+                className="hidden lg:flex items-center justify-center flex-1 min-w-0 px-1"
               >
                 <div className="inline-flex items-center gap-1 bg-slate-800/80 p-1 rounded-xl border border-slate-700/80 max-w-full overflow-x-auto">
                   {menuItems.map(item => (
@@ -60,7 +60,7 @@ export const Layout: React.FC<LayoutProps> = ({
                       key={item.id}
                       type="button"
                       onClick={item.onClick}
-                      className={`px-3 xl:px-3.5 py-2 rounded-lg text-xs xl:text-[13px] flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer ${
+                      className={`px-2.5 xl:px-3.5 py-2 rounded-lg text-xs xl:text-[13px] flex items-center gap-1.5 xl:gap-2 whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                         item.active
                           ? 'bg-white text-slate-900 font-bold shadow-xs'
                           : 'text-slate-300 hover:text-white hover:bg-slate-700/70 font-medium'
@@ -70,7 +70,7 @@ export const Layout: React.FC<LayoutProps> = ({
                       <span>{item.label}</span>
                       {item.badge !== undefined && item.badge > 0 && (
                         <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold leading-none ${
+                          className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono font-bold leading-none shrink-0 ${
                             item.active ? 'bg-slate-900 text-white' : 'bg-slate-700 text-slate-200'
                           }`}
                         >
@@ -81,16 +81,14 @@ export const Layout: React.FC<LayoutProps> = ({
                   ))}
                 </div>
               </nav>
-            ) : (
-              <div className="hidden xl:block" />
             )}
 
             {/* Direita: Ícone do Usuário + Descrição Simples do Perfil + Sair */}
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0 xl:justify-self-end">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               {isSyncing && (
-                <div className="hidden sm:flex items-center gap-1.5 bg-slate-800 px-2.5 py-1.5 rounded-lg text-[11px] text-slate-300 border border-slate-700">
+                <div className="hidden 2xl:flex items-center gap-1.5 bg-slate-800 px-2.5 py-1.5 rounded-lg text-[11px] text-slate-300 border border-slate-700">
                   <i className="fas fa-circle-notch animate-spin text-slate-300"></i>
-                  <span className="hidden 2xl:inline">Sincronizando...</span>
+                  <span>Sincronizando...</span>
                 </div>
               )}
 
@@ -103,13 +101,13 @@ export const Layout: React.FC<LayoutProps> = ({
                     >
                       <i className={`fas ${userProfile.icon} text-sm`}></i>
                     </div>
-                    <div className="hidden sm:flex flex-col leading-tight min-w-0">
-                      <span className="text-xs font-bold text-white truncate max-w-[135px]">
+                    <div className="hidden sm:flex lg:hidden xl:flex flex-col leading-tight min-w-0">
+                      <span className="text-xs font-bold text-white truncate max-w-[130px]">
                         {userProfile.label}
                       </span>
                       {userProfile.subtitle && (
                         <span
-                          className="text-[11px] text-slate-400 truncate max-w-[155px]"
+                          className="text-[11px] text-slate-400 truncate max-w-[140px] 2xl:max-w-[175px]"
                           title={userProfile.subtitle}
                         >
                           {userProfile.subtitle}
@@ -203,8 +201,18 @@ export const Layout: React.FC<LayoutProps> = ({
       </main>
 
       <footer className="bg-white border-t border-slate-200 py-6 w-full">
-        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 text-center text-slate-500 text-sm">
-          &copy; {new Date().getFullYear()} EDUVOTAÇÃO. Portal de Decisão e Participação Escolar.
+        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 text-center text-slate-500 text-sm space-y-1">
+          <p>&copy; {new Date().getFullYear()} EDUVOTAÇÃO. Portal de Decisão e Participação Escolar.</p>
+          <p>
+            <a
+              href="https://www.deleonfreelancer.com.br"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-600 hover:text-slate-900 font-medium underline underline-offset-2 transition-colors"
+            >
+              De leon Freelancer
+            </a>
+          </p>
         </div>
       </footer>
     </div>

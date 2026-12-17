@@ -71,6 +71,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
   const [selectedOptionIds, setSelectedOptionIds] = useState<string[]>([]);
   const [currentSelectedDropdownOption, setCurrentSelectedDropdownOption] = useState<string>('');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [editingSession, setEditingSession] = useState<VotingSession | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -79,6 +80,34 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
   const [statusFilterTab, setStatusFilterTab] = useState<'all' | 'active_today' | 'upcoming' | 'finalized'>('all');
 
   const openCreateModal = () => {
+    setEditingSession(null);
+    setTitle('');
+    setDescription('');
+    setCategory(allAvailableCategories[0] || '');
+    setVotingDate(getTodayStr());
+    setClosingTime('17:00');
+    setSelectedOptionIds([]);
+    setCurrentSelectedDropdownOption('');
+    setFormError(null);
+    setConfirmClearCategories(false);
+    setIsCreatingNewCategory(false);
+    setCustomCategoryInput('');
+    setShowAddOptionForm(false);
+    setIsCreateModalOpen(true);
+  };
+
+  const openEditModal = (session: VotingSession) => {
+    setEditingSession(session);
+    setTitle(session.title || '');
+    setDescription(session.description || '');
+    const matchedDbCat = allAvailableCategories.find(
+      c => c.trim().toUpperCase() === (session.category || '').trim().toUpperCase()
+    );
+    setCategory(matchedDbCat || session.category || allAvailableCategories[0] || '');
+    setVotingDate(session.date || getTodayStr());
+    setClosingTime(session.closingTime || '');
+    setSelectedOptionIds(Array.isArray(session.optionIds) ? [...session.optionIds] : []);
+    setCurrentSelectedDropdownOption('');
     setFormError(null);
     setConfirmClearCategories(false);
     setIsCreatingNewCategory(false);
@@ -90,6 +119,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
   const closeCreateModal = () => {
     if (isSubmitting) return;
     setIsCreateModalOpen(false);
+    setEditingSession(null);
     setFormError(null);
     setConfirmClearCategories(false);
   };
@@ -99,6 +129,7 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !isSubmitting) {
         setIsCreateModalOpen(false);
+        setEditingSession(null);
         setFormError(null);
         setConfirmClearCategories(false);
       }
@@ -324,34 +355,52 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
     const cleanDesc = description.trim();
     const cleanClosing = closingTime.trim();
 
-    const newSession: VotingSession = {
-      id: 'session_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
-      title: defaultTitle,
-      ...(cleanDesc ? { description: cleanDesc } : {}),
-      category: effectiveCategory,
-      date: votingDate,
-      ...(cleanClosing ? { closingTime: cleanClosing } : {}),
-      optionIds: Array.from(new Set(finalOptionIds)),
-      active: true,
-      createdAt: new Date().toISOString()
-    };
-
     setIsSubmitting(true);
     try {
-      await onAddVotingSession(newSession);
+      if (editingSession) {
+        const updatedSession: VotingSession = {
+          id: editingSession.id,
+          title: defaultTitle,
+          ...(cleanDesc ? { description: cleanDesc } : {}),
+          category: effectiveCategory,
+          date: votingDate,
+          ...(cleanClosing ? { closingTime: cleanClosing } : {}),
+          optionIds: Array.from(new Set(finalOptionIds)),
+          active: editingSession.active,
+          ...(editingSession.parentSessionId ? { parentSessionId: editingSession.parentSessionId } : {}),
+          ...(editingSession.schoolId ? { schoolId: editingSession.schoolId } : {}),
+          createdAt: editingSession.createdAt || new Date().toISOString()
+        };
 
-      // Garante que os filtros não escondam a votação recém-criada da lista ao lado
-      setFilterCategory('all');
-      setStatusFilterTab('all');
+        await onUpdateVotingSession(updatedSession);
+        setFormSuccess(`Votação "${defaultTitle}" atualizada com sucesso.`);
+      } else {
+        const newSession: VotingSession = {
+          id: 'session_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+          title: defaultTitle,
+          ...(cleanDesc ? { description: cleanDesc } : {}),
+          category: effectiveCategory,
+          date: votingDate,
+          ...(cleanClosing ? { closingTime: cleanClosing } : {}),
+          optionIds: Array.from(new Set(finalOptionIds)),
+          active: true,
+          createdAt: new Date().toISOString()
+        };
 
-      // Limpa o formulário e fecha o card modal após confirmar cadastro
+        await onAddVotingSession(newSession);
+        setFilterCategory('all');
+        setStatusFilterTab('all');
+        setFormSuccess(`Votação "${defaultTitle}" cadastrada e exibida na lista.`);
+      }
+
+      // Limpa o formulário e fecha o card modal após confirmar
       setTitle('');
       setDescription('');
       setSelectedOptionIds([]);
       setCurrentSelectedDropdownOption('');
       setFormError(null);
+      setEditingSession(null);
       setIsCreateModalOpen(false);
-      setFormSuccess(`Votação "${defaultTitle}" cadastrada e exibida na lista.`);
       setTimeout(() => setFormSuccess(null), 5000);
     } catch (err: any) {
       setFormError(err?.message || 'Não foi possível salvar a votação. Tente novamente.');
@@ -603,19 +652,21 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
             <div className="bg-slate-900 text-white p-5 sm:p-6 border-b border-slate-800 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-11 h-11 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-lg text-white shrink-0">
-                  <i className="fas fa-layer-group"></i>
+                  <i className={`fas ${editingSession ? 'fa-edit' : 'fa-layer-group'}`}></i>
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-lg sm:text-xl font-black tracking-tight text-white">
-                      Criar Nova Votação
+                      {editingSession ? 'Editar Votação' : 'Criar Nova Votação'}
                     </h3>
                     <span className="text-[10px] bg-slate-800 text-slate-200 border border-slate-700 px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
-                      Cadastro Unificado
+                      {editingSession ? 'Em Edição' : 'Cadastro Unificado'}
                     </span>
                   </div>
                   <p className="text-xs text-slate-300 mt-0.5">
-                    Cadastre a votação, crie categorias personalizadas e adicione uma ou mais opções na cédula.
+                    {editingSession
+                      ? 'Atualize título, data, horário de bloqueio, categoria ou opções da cédula.'
+                      : 'Cadastre a votação, crie categorias personalizadas e adicione uma ou mais opções na cédula.'}
                   </p>
                 </div>
               </div>
@@ -1042,12 +1093,12 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                   {isSubmitting ? (
                     <>
                       <i className="fas fa-circle-notch fa-spin"></i>
-                      <span>Salvando Votação...</span>
+                      <span>{editingSession ? 'Salvando Alterações...' : 'Salvando Votação...'}</span>
                     </>
                   ) : (
                     <>
-                      <i className="fas fa-check-circle"></i>
-                      <span>Criar e Agendar Votação</span>
+                      <i className={`fas ${editingSession ? 'fa-save' : 'fa-check-circle'}`}></i>
+                      <span>{editingSession ? 'Salvar Alterações' : 'Criar e Agendar Votação'}</span>
                     </>
                   )}
                 </button>
@@ -1228,8 +1279,8 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                           : 'bg-slate-100/50 border-slate-200 opacity-75'
                     }`}
                   >
-                    <div className="flex flex-col md:flex-row justify-between items-start gap-4 pb-3.5 border-b border-slate-200/70 w-full min-w-0">
-                      <div className="space-y-1.5 flex-1 min-w-0 w-full">
+                    <div className="pb-3.5 border-b border-slate-200/70 w-full min-w-0">
+                      <div className="space-y-1.5 w-full min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-slate-800 text-white tracking-wide shrink-0">
                             {getCategoryLabel(session.category)}
@@ -1258,6 +1309,11 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                             </span>
                           )}
 
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 font-mono shrink-0 flex items-center gap-1">
+                            <i className="far fa-calendar-alt text-[9px] text-slate-500"></i>
+                            <span>{formatDateDisplay(session.date)}</span>
+                          </span>
+
                           {session.closingTime && !timing.isPastDay && (
                             <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 font-mono shrink-0">
                               <i className="fas fa-clock text-[9px] mr-1"></i>
@@ -1280,20 +1336,6 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                             {session.description}
                           </p>
                         )}
-                      </div>
-
-                      <div className="md:text-right shrink-0 bg-white p-3 rounded-2xl border border-slate-200/90 shadow-2xs min-w-[150px] self-stretch md:self-auto flex md:flex-col justify-between md:justify-center items-center md:items-end">
-                        <div>
-                          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Data & Bloqueio</span>
-                          <span className="text-sm font-black text-slate-800 flex items-center md:justify-end gap-1.5 font-mono">
-                            <i className="far fa-calendar-alt text-slate-500"></i>
-                            {formatDateDisplay(session.date)}
-                          </span>
-                        </div>
-                        <span className="text-[11px] font-semibold text-slate-500 flex items-center md:justify-end gap-1 mt-0.5 font-mono">
-                          <i className="far fa-clock text-slate-400"></i>
-                          {session.closingTime ? `Bloqueio às ${session.closingTime}` : 'Até o fim do dia'}
-                        </span>
                       </div>
                     </div>
 
@@ -1340,7 +1382,17 @@ export const VotingManagement: React.FC<VotingManagementProps> = ({
                         Reutilizar em Outro Dia
                       </button>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(session)}
+                          className="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 flex items-center gap-1.5 transition-colors cursor-pointer"
+                          title="Editar dados, data, horário ou opções desta votação"
+                        >
+                          <i className="fas fa-pencil-alt"></i>
+                          Editar
+                        </button>
+
                         <button
                           type="button"
                           onClick={() => handleToggleActive(session)}
